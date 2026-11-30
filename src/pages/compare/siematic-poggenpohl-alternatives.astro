@@ -40,7 +40,6 @@ const rows = [
   { label: 'Design structure', pronorm: pronormFacts.lines, labels: ['Design structure', 'Product structure'] },
   { label: 'Cabinet depth for US rooms', pronorm: pronormFacts.depth, labels: ['Cabinet depth for US rooms'] },
   { label: 'Price position', pronorm: `${pronormFacts.price}; premium mid-range`, labels: ['Price position'] },
-  { label: 'US presence', pronorm: pronormFacts.usPresence, labels: ['US presence', 'US showrooms'] },
   { label: 'Lead time', pronorm: pronormFacts.leadTime, labels: ['Lead time'] },
   { label: 'Hardware', pronorm: pronormFacts.hardware, labels: [] as string[] },
 ].map((r) => ({
@@ -63,6 +62,11 @@ const giveUp = [
   'Their signature designs: SieMatic’s Pure, Urban, and Classic style collections, and Poggenpohl lines such as +SEGMENTO and +MODO.',
   'A luxury brand showroom. Poggenpohl runs brand showrooms in major US cities, including a flagship in SoHo, New York.',
 ];
+
+/* Reasons to stay with the luxury brand, minus the lines about showroom coverage. */
+const stayWith = [...siematic.chooseOther, ...poggenpohl.chooseOther].filter(
+  (item) => !/Pronorm showroom is not/.test(item),
+);
 
 /* Other German brands worth a quote, each with its own sourced comparison page. */
 const others = [
@@ -91,7 +95,7 @@ const faqs = [
   },
   {
     q: 'What do I give up by choosing Pronorm over SieMatic or Poggenpohl?',
-    a: 'The luxury brand name and heritage, the signature style collections and design lines, and a brand flagship showroom. Pronorm is also sold through a smaller US network, in California, Arizona, Colorado, Nevada, and Washington.',
+    a: 'The luxury brand name and heritage, the signature style collections and design lines, and a brand flagship showroom.',
   },
   {
     q: 'Does Pronorm fit American appliances?',
@@ -208,7 +212,7 @@ const schema = [
 
         <h2>When to stay with SieMatic or Poggenpohl</h2>
         <ul>
-          {[...siematic.chooseOther, ...poggenpohl.chooseOther].map((item) => <li>{item}</li>)}
+          {stayWith.map((item) => <li>{item}</li>)}
         </ul>
 
         <h2>When Pronorm is the better fit</h2>
@@ -216,7 +220,6 @@ const schema = [
           <li>You want German system engineering without a luxury-brand premium.</li>
           <li>You want American-depth base cabinets as standard.</li>
           <li>You want to put more of the budget into appliances, stone, or lighting.</li>
-          <li>A Pronorm dealer serves your area.</li>
         </ul>
 
         <h2>Other German brands worth a quote</h2>

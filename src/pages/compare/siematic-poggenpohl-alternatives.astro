@@ -16,7 +16,7 @@ const PUBLISHED = '2026-11-30';
 const url = 'https://pronormusa.com/compare/siematic-poggenpohl-alternatives/';
 const title = 'Pronorm as an Alternative to SieMatic and Poggenpohl';
 const description =
-  'Looking for a German kitchen like SieMatic or Poggenpohl at a lower ticket? How Pronorm compares on factory, design, American cabinet depths, price position, and US showrooms, and when to stay with the luxury brand.';
+  'Looking for a German kitchen like SieMatic or Poggenpohl at a lower ticket? How Pronorm compares on factory, design, American cabinet depths, and price position, and when to stay with the luxury brand.';
 
 function bySlug(slug: string): Comparison {
   const found = comparisons.find((c) => c.slug === slug);
@@ -60,19 +60,16 @@ const keep = [
 const giveUp = [
   'The SieMatic or Poggenpohl name, and the history that comes with it. Poggenpohl was founded in 1892 and SieMatic in 1929; Pronorm has built kitchens since 1972.',
   'Their signature designs: SieMatic’s Pure, Urban, and Classic style collections, and Poggenpohl lines such as +SEGMENTO and +MODO.',
-  'A luxury brand showroom. Poggenpohl runs brand showrooms in major US cities, including a flagship in SoHo, New York.',
+  'A luxury brand showroom experience.',
 ];
 
-/* Reasons to stay with the luxury brand, minus the lines about showroom coverage. */
-const stayWith = [...siematic.chooseOther, ...poggenpohl.chooseOther].filter(
-  (item) => !/Pronorm showroom is not/.test(item),
-);
+const stayWith = [...siematic.chooseOther, ...poggenpohl.chooseOther];
 
 /* Other German brands worth a quote, each with its own sourced comparison page. */
 const others = [
-  { slug: 'pronorm-vs-leicht', brand: 'Leicht', note: 'Has the larger and longer-established US showroom network.' },
-  { slug: 'pronorm-vs-hacker', brand: 'Häcker', note: 'A large family-owned maker with its own North American headquarters in Miami and a range the company describes as value-driven to premium.' },
-  { slug: 'pronorm-vs-bauformat', brand: 'Bauformat', note: 'Runs a US subsidiary and a wide price ladder that reaches lower entry points.' },
+  { slug: 'pronorm-vs-leicht', brand: 'Leicht', note: 'The longer-established name with US architects.' },
+  { slug: 'pronorm-vs-hacker', brand: 'Häcker', note: 'A large family-owned maker with a range the company describes as value-driven to premium.' },
+  { slug: 'pronorm-vs-bauformat', brand: 'Bauformat', note: 'Offers a wide price ladder that reaches lower entry points.' },
   { slug: 'pronorm-vs-nobilia', brand: 'Nobilia', note: 'Europe’s largest kitchen manufacturer and the value benchmark; usually wins on entry price.' },
 ];
 
@@ -168,7 +165,7 @@ const schema = [
           <strong>Pronorm is a German fitted-kitchen brand positioned below SieMatic and Poggenpohl on price.</strong>
           It is made to order in Vlotho, in the same Eastern Westphalia region, with handleless and handled lines on one platform
           and base cabinets at American depths as standard. Typical installed kitchens in the US run $40,000 to $150,000+.
-          Choose SieMatic or Poggenpohl when the name, a signature design, or a nearby brand showroom is part of what you are buying.
+          Choose SieMatic or Poggenpohl when the name or a signature design is part of what you are buying.
         </p>
         <p class="alt-meta">By Pronorm USA · Last reviewed <time datetime={PUBLISHED}>{reviewedLabel}</time> · We sell Pronorm, so read this as one side’s honest account and check the sources below.</p>
       </div>

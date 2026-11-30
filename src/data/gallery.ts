@@ -6,9 +6,69 @@ export interface GalleryItem {
   image: string;
   ar: string;
   description: string;
+  /** Wide image for page headers and the homepage feature. Falls back to `image`. */
+  wide?: string;
+  /** Front and material notes, as specified by the factory. */
+  materials?: string;
+  /** Extra detail photos shown on the kitchen's own page. */
+  details?: { src: string; alt: string }[];
 }
 
 export const galleryItems: GalleryItem[] = [
+  {
+    title: "Walnut with Curved Forms & Island",
+    slug: "walnut-curved-forms-island",
+    style: "Organic Modern",
+    collection: "Handleless",
+    image: "/images/gallery/2027/walnut-curved-island--dark-handleless-wood-kitchen-beitrag.webp",
+    wide: "/images/gallery/2027/walnut-curved-island--dark-handleless-wood-kitchen.webp",
+    ar: "4/3",
+    materials: "Real walnut veneer, natural · Matt lacquer special colour NCS S5010-B30G (petrol) · Dark brass accents",
+    description: "Real walnut veneer runs across the fronts of this handleless kitchen, with the grain carried from one door to the next. Rounded end panels in the same veneer soften the island and the tall run. A deep petrol special colour in matt lacquer and dark brass details set off the wood, and a matching sideboard takes the same fronts into the living space.",
+    details: [
+      { src: "/images/gallery/2027/walnut-curved-island--handleless-kitchen-illuminated-wood.webp", alt: "Walnut island drawers with an illuminated handle profile" },
+      { src: "/images/gallery/2027/walnut-curved-island--kitchen-wood-rounded-side-panels.webp", alt: "Rounded walnut veneer end panel at the island corner" },
+      { src: "/images/gallery/2027/walnut-curved-island--kitchen-illuminated-handle-profile.webp", alt: "Close-up of the illuminated handle profile below the worktop" },
+      { src: "/images/gallery/2027/walnut-curved-island--kitchen-sideboard-living-room-furniture.webp", alt: "Matching walnut sideboard and wall shelves in the living area" },
+      { src: "/images/gallery/2027/walnut-curved-island--kitchen-wood-rounded-side-panel.webp", alt: "Rounded walnut veneer end panel on the tall cabinet run" },
+    ],
+  },
+  {
+    title: "Beige with Island & Curved Forms",
+    slug: "beige-island-curved-forms",
+    style: "Organic Modern",
+    collection: "Y-line",
+    image: "/images/gallery/2027/beige-curved-island--round-kitchen-island-beitrag.webp",
+    wide: "/images/gallery/2027/beige-curved-island--round-kitchen-island.webp",
+    ar: "4/3",
+    materials: "Organic glass, desert beige · Oak barrique · Bronze handle profile",
+    description: "Organic glass fronts in desert beige sit against oak barrique in this Y-line kitchen. The island is wrapped in curved organic glass panels, and a bronze handle profile runs along the fronts. A display cabinet with a bronze aluminium and glass frame breaks up the tall run and gives glassware and ceramics a lit place of their own.",
+    details: [
+      { src: "/images/gallery/2027/beige-curved-island--kitchen-display-cabinet-glass-door.webp", alt: "Lit display cabinet with a bronze aluminium and glass frame" },
+      { src: "/images/gallery/2027/beige-curved-island--kitchen-island-rounded-side-panels.webp", alt: "Curved organic glass panel at the island corner" },
+      { src: "/images/gallery/2027/beige-curved-island--kitchen-wall-shelves.webp", alt: "Wall shelves on an oak barrique back panel" },
+      { src: "/images/gallery/2027/beige-curved-island--kitchen-display-cabinet-glass-framed-front.webp", alt: "Display cabinet beside desert beige tall cabinets" },
+      { src: "/images/gallery/2027/beige-curved-island--kitchen-display-cabinet-rounded-side-panels.webp", alt: "Rounded end panel on the tall cabinet run" },
+    ],
+  },
+  {
+    title: "White with Light Wood",
+    slug: "white-light-wood",
+    style: "Minimalist",
+    collection: "Handleless",
+    image: "/images/gallery/2027/white-ash-minimalist--light-handleless-kitchen-beitrag.webp",
+    wide: "/images/gallery/2027/white-ash-minimalist--light-handleless-kitchen.webp",
+    ar: "4/3",
+    materials: "Matt lacquer, wool white · Ash light · Worktop in wool white granite",
+    description: "Matt lacquer in wool white and light ash keep this kitchen open and quiet. Large closed fronts hide generous storage, and rounded lacquered panels soften the outline. A lit display cabinet interrupts the tall run, black wall shelves add a fine contrast, and an attached table on rounded legs makes the island a place to sit.",
+    details: [
+      { src: "/images/gallery/2027/white-ash-minimalist--light-kitchen-attached-table.webp", alt: "Lit glass display cabinet set into wool white tall cabinets" },
+      { src: "/images/gallery/2027/white-ash-minimalist--kitchen-light-rounded-side-panels.webp", alt: "Rounded wool white lacquered panel against light ash" },
+      { src: "/images/gallery/2027/white-ash-minimalist--kitchen-living-room-furniture-wall-shelves.webp", alt: "Attached table on rounded lacquered legs" },
+      { src: "/images/gallery/2027/white-ash-minimalist--light-kitchen-glass-display-cabinet.webp", alt: "Black wall shelves on a light ash back panel" },
+      { src: "/images/gallery/2027/white-ash-minimalist--kitchen-glass-wall-shelves.webp", alt: "Smoked glass wall shelf on a black bracket" },
+    ],
+  },
   {
     title: "Contemporary Handleless",
     slug: "contemporary-handleless",

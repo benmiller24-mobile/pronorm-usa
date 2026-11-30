@@ -14,6 +14,31 @@ const schema = {
     "query-input": "required name=search_term_string"
   }
 };
+
+import { galleryItems } from '@/data/gallery';
+
+/* Featured and secondary kitchens for the homepage, looked up by slug so a
+   reorder of the gallery cannot silently change what the homepage shows. */
+function kitchen(slug: string) {
+  const found = galleryItems.find((g) => g.slug === slug);
+  if (!found) throw new Error(`Homepage kitchen not found in gallery data: ${slug}`);
+  return found;
+}
+const featuredKitchen = kitchen('walnut-curved-forms-island');
+const secondaryKitchens = [
+  {
+    ...kitchen('beige-island-curved-forms'),
+    label: 'Y-line',
+    alt: 'Pronorm Y-line kitchen in desert beige organic glass with a curved island and oak barrique tall cabinets',
+    note: 'Desert beige organic glass with oak barrique',
+  },
+  {
+    ...kitchen('white-light-wood'),
+    label: 'Handleless',
+    alt: 'Handleless Pronorm kitchen in wool white matt lacquer with light ash and an attached table',
+    note: 'Wool white matt lacquer with light ash',
+  },
+];
 ---
 
 <BaseLayout
@@ -205,13 +230,13 @@ const schema = {
     </div>
   </section>
 
-  <!-- ============ GALLERY PREVIEW ============ -->
+  <!-- ============ FEATURED KITCHENS ============ -->
   <section class="gallery-preview section-lg">
     <div class="container">
       <div class="section-header text-center reveal">
         <span class="overline">Inspiration</span>
-        <h2 style="margin-top: 0.5rem;">Kitchens in the West.</h2>
-        <p class="subtitle" style="margin: 1rem auto 0; max-width: 50ch;">Real Pronorm kitchens in American homes — in the states where you can walk into a showroom this month.</p>
+        <h2 style="margin-top: 0.5rem;">Curved forms, warm wood.</h2>
+        <p class="subtitle" style="margin: 1rem auto 0; max-width: 50ch;">New kitchens from Pronorm, and one already at home in California. See the fronts in person at an authorized showroom.</p>
         <div class="state-filters" aria-label="Showroom states">
           <a href="/find-a-dealer">California</a>
           <a href="/find-a-dealer">Arizona</a>
@@ -221,31 +246,35 @@ const schema = {
         </div>
       </div>
 
-      <a href="/magazine/santa-barbara-linear-oak" class="featured-project reveal">
-        <img src="/images/magazine/santa-barbara-linear-oak/01-kitchen-overview-wide.webp" alt="Linear oak Pronorm kitchen in Santa Barbara by The Kitchen Company" loading="lazy" />
+      <a href={`/gallery/${featuredKitchen.slug}`} class="featured-project reveal">
+        <img src={featuredKitchen.wide ?? featuredKitchen.image} alt="Handleless Pronorm kitchen in real walnut veneer with a rounded island and petrol accents" loading="lazy" />
+        <div class="featured-details">
+          {featuredKitchen.details?.slice(0, 4).map((d) => (
+            <img src={d.src} alt={d.alt} loading="lazy" />
+          ))}
+        </div>
         <div class="featured-project-caption">
-          <span class="overline">Featured · California</span>
-          <h3>Linear oak, Santa Barbara</h3>
-          <p>The Kitchen Company / Gillian Amery</p>
+          <span class="overline">Featured kitchen</span>
+          <h3>{featuredKitchen.title}</h3>
+          <p>{featuredKitchen.materials}</p>
         </div>
       </a>
 
-      <div class="gallery-mosaic reveal">
-        <div class="gallery-item gallery-item-wide">
-          <img src="/images/gallery/modern-light-kitchen.webp" alt="Modern Handleless Kitchen" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
-        </div>
-        <div class="gallery-item">
-          <img src="/images/gallery/kitchen-island-lighting-natural.webp" alt="Walnut Island Detail" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;" />
-        </div>
-        <div class="gallery-item">
-          <img src="/images/gallery/dark-contemporary-open-plan.jpg" alt="Open Plan Kitchen" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;" />
-        </div>
-        <div class="gallery-item">
-          <img src="/images/surfaces/trends-2026-buffalo-mocha.webp" alt="Textured Surface Detail" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;" />
-        </div>
-        <div class="gallery-item gallery-item-wide">
-          <img src="/images/gallery/contemporary-traditional-twist.jpg" alt="Transitional Kitchen" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;" />
-        </div>
+      <div class="secondary-kitchens reveal">
+        {secondaryKitchens.map((k) => (
+          <a href={`/gallery/${k.slug}`} class="secondary-kitchen">
+            <img src={k.image} alt={k.alt} loading="lazy" />
+            <span class="overline">{k.label}</span>
+            <h3>{k.title}</h3>
+            <p>{k.note}</p>
+          </a>
+        ))}
+        <a href="/magazine/santa-barbara-linear-oak" class="secondary-kitchen">
+          <img src="/images/magazine/santa-barbara-linear-oak/01-kitchen-overview-wide.webp" alt="Linear oak Pronorm kitchen in Santa Barbara by The Kitchen Company" loading="lazy" />
+          <span class="overline">Installed · California</span>
+          <h3>Linear oak, Santa Barbara</h3>
+          <p>The Kitchen Company / Gillian Amery</p>
+        </a>
       </div>
 
       <div class="text-center" style="margin-top: 2.5rem;">
@@ -254,7 +283,7 @@ const schema = {
     </div>
   </section>
 
-  <!-- ============ INSTAGRAM FEED ============ -->
+<!-- ============ INSTAGRAM FEED ============ -->
   <section class="instagram-section section bg-cream">
     <div class="container text-center">
       <span class="overline">Follow @pronormusa</span>
@@ -616,8 +645,55 @@ const schema = {
     object-fit: cover;
   }
 
+  .featured-details {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+  }
+
+  .featured-details img {
+    aspect-ratio: 4/3;
+  }
+
   .featured-project-caption {
     padding: 1.1rem 0 0;
+  }
+
+  .secondary-kitchens {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-lg);
+    margin-top: var(--space-2xl);
+  }
+
+  .secondary-kitchen {
+    display: block;
+    text-decoration: none;
+  }
+
+  .secondary-kitchen img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    margin-bottom: 0.9rem;
+  }
+
+  .secondary-kitchen h3 {
+    margin-top: 0.35rem;
+    font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  }
+
+  .secondary-kitchen p {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--color-warm-gray);
+  }
+
+  @media (max-width: 768px) {
+    .featured-details { grid-template-columns: repeat(2, 1fr); }
+    .secondary-kitchens { grid-template-columns: 1fr; }
   }
 
   .featured-project-caption h3 {

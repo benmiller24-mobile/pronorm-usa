@@ -1,0 +1,298 @@
+---
+/*
+  /cost/ — what a Pronorm kitchen costs in the US.
+
+  Rules for editing this page (same as src/data/comparisons.ts):
+  - Every Pronorm figure must match the FAQ, About, Why Pronorm, and llms.txt.
+    The only published price figure is pronormFacts.price. Do not add
+    per-line or per-front dollar ranges until Pronorm USA confirms them.
+  - No competitor prices. No brand here publishes a US price list.
+*/
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConsultationCTA from '@/components/ConsultationCTA.astro';
+import { pronormFacts } from '@/data/comparisons';
+
+const PUBLISHED = '2026-11-30';
+const url = 'https://pronormusa.com/cost/';
+const title = 'How Much Does a Pronorm Kitchen Cost in the US?';
+const description =
+  'A typical installed Pronorm kitchen in the US runs $40,000 to $150,000+. What moves the quote, what is standard rather than an upcharge, and what a written quote should itemize.';
+
+const reviewedLabel = new Date(`${PUBLISHED}T12:00:00Z`).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const drivers = [
+  {
+    label: 'Size of the kitchen',
+    lower: 'A single run or a compact L-shape with few tall cabinets',
+    higher: 'A large room with an island, tall appliance runs, and a pantry wall',
+  },
+  {
+    label: 'Front material',
+    lower: 'Melamine in solid colours, the entry price group',
+    higher: 'Lacquers, organic glass, real wood veneer, framed and shaker doors, and statement finishes, all priced above melamine',
+  },
+  {
+    label: 'Interior fittings',
+    lower: 'Standard drawers and shelves',
+    higher: 'Corner carousels, larder pull-outs, apothecary pull-outs, and interior organization throughout',
+  },
+  {
+    label: 'Rooms beyond the kitchen',
+    lower: 'Kitchen only',
+    higher: 'Kitchen plus utility room, dressing room, or living-space furniture on the same platform',
+  },
+];
+
+const included = [
+  {
+    head: 'Soft-close on every door and drawer',
+    body: 'Hardware comes from Blum, Hettich, and Grass. Soft-close is standard, not an upgrade.',
+  },
+  {
+    head: 'American cabinet depths',
+    body: 'Base cabinets ship 625 mm deep on Y-line and X-line and 615 mm deep on Proline128 as standard for US orders. These depths are in the catalog, not a custom-depth charge.',
+  },
+  {
+    head: 'Matching visible sides and plinths',
+    body: 'More than 50 basic colours carry across fronts, visible sides, and plinths at no surcharge.',
+  },
+  {
+    head: 'Made to the room',
+    body: 'Every kitchen is manufactured to the exact room dimensions, to a 0.1 mm tolerance.',
+  },
+  {
+    head: 'Five-year manufacturer guarantee',
+    body: 'Pronorm kitchen furniture carries a five-year guarantee covering design, manufacturing, material, and workmanship defects.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'How much does a Pronorm kitchen cost?',
+    a: 'A typical installed Pronorm kitchen in the US runs $40,000 to $150,000+, depending on the size of the room, the product line, and the front finish. Pronorm does not publish a US price list. An authorized dealer prices each kitchen from a finished plan.',
+  },
+  {
+    q: 'Is Pronorm cheaper than SieMatic or Poggenpohl?',
+    a: 'Generally yes. Pronorm is positioned in the premium mid-range, below luxury names such as SieMatic and Poggenpohl. None of the three publishes a US price list, so have the same floor plan quoted in writing by each showroom.',
+  },
+  {
+    q: 'What is the least expensive Pronorm front?',
+    a: 'Melamine in solid colours is the entry price group. It is built to the same standard as every other Pronorm front. Lacquer, organic glass, real wood veneer, and framed doors are priced above it.',
+  },
+  {
+    q: 'Do American cabinet depths cost extra on a Pronorm kitchen?',
+    a: 'No. Base cabinets ship 625 mm deep on Y-line and X-line and 615 mm deep on Proline128 as standard for US orders. They are catalog depths, not a custom modification.',
+  },
+  {
+    q: 'Is soft-close an upgrade on a Pronorm kitchen?',
+    a: 'No. Soft-close is standard on every door and drawer, with hardware from Blum, Hettich, and Grass.',
+  },
+  {
+    q: 'Does Pronorm publish a price list?',
+    a: 'No. Pronorm kitchens are made to order and sold through authorized dealers, who quote each kitchen from a finished plan. Ask for a written quote that separates cabinetry, freight, tariff, and installation.',
+  },
+  {
+    q: 'How long does a Pronorm kitchen take once it is ordered?',
+    a: 'Factory production typically takes 6 to 9 weeks, plus about 6 weeks of ocean shipping. Including design, planning, and installation, most projects take 4 to 5 months from first meeting to finished kitchen.',
+  },
+  {
+    q: 'How do I get a price for my kitchen?',
+    a: 'Submit your project on the Find a Dealer page at pronormusa.com/find-a-dealer. Pronorm USA introduces you to an authorized showroom, which designs the kitchen and gives you a written quote.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    mainEntityOfPage: url,
+    author: { '@type': 'Organization', name: 'Pronorm USA', url: 'https://pronormusa.com/' },
+    publisher: { '@id': 'https://pronormusa.com/#organization' },
+    datePublished: PUBLISHED,
+    dateModified: PUBLISHED,
+    about: [{ '@type': 'Brand', name: 'Pronorm' }],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://pronormusa.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Pronorm kitchen cost', item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} schema={schema} ogType="article">
+  <article class="cost-page">
+    <header class="cost-header section">
+      <div class="container-narrow">
+        <span class="overline">Pricing guide</span>
+        <h1>How Much Does a Pronorm Kitchen Cost?</h1>
+        <p class="subtitle">What US homeowners and designers should expect, and how to read a quote.</p>
+        <p class="cost-answer">
+          <strong>A typical installed Pronorm kitchen in the US runs $40,000 to $150,000+.</strong>
+          Where a kitchen lands in that range depends on the size of the room, the product line, and the front finish.
+          Pronorm sits in the premium mid-range of German kitchens: above the volume brands on customization and fit,
+          below luxury names such as SieMatic and Poggenpohl on price.
+        </p>
+        <p class="cost-meta">By Pronorm USA · Last reviewed <time datetime={PUBLISHED}>{reviewedLabel}</time> · Pronorm does not publish a US price list. Authorized dealers quote each kitchen from a finished plan.</p>
+      </div>
+    </header>
+
+    <section class="cost-body">
+      <div class="container-narrow">
+        <h2>Pronorm kitchen cost at a glance</h2>
+        <dl class="cost-facts">
+          <div><dt>Typical installed price</dt><dd>$40,000 to $150,000+</dd></div>
+          <div><dt>Price position</dt><dd>Premium mid-range German fitted kitchen</dd></div>
+          <div><dt>Entry front</dt><dd>Melamine in solid colours, the entry price group</dd></div>
+          <div><dt>Standard, not upcharged</dt><dd>Soft-close hardware, American cabinet depths, matching visible sides and plinths in the basic colours</dd></div>
+          <div><dt>How it is sold</dt><dd>Designed, quoted, and installed by an authorized US dealer</dd></div>
+          <div><dt>Lead time</dt><dd>{pronormFacts.leadTime}</dd></div>
+        </dl>
+
+        <h2>What moves a Pronorm quote up or down</h2>
+        <p>Two kitchens on the same platform can sit at opposite ends of the range. These are the choices that account for most of the difference.</p>
+        <div class="cost-table-wrap">
+          <table class="cost-table">
+            <thead>
+              <tr>
+                <th scope="col">Choice</th>
+                <th scope="col">Toward the lower end</th>
+                <th scope="col">Toward the higher end</th>
+              </tr>
+            </thead>
+            <tbody>
+              {drivers.map((d) => (
+                <tr>
+                  <th scope="row">{d.label}</th>
+                  <td data-col="Toward the lower end">{d.lower}</td>
+                  <td data-col="Toward the higher end">{d.higher}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>Y-line, X-line, and Proline128 share one cabinet platform and can be combined in one kitchen. To see what a line or a front does to the price, ask your dealer to quote the same layout two ways.</p>
+
+        <h2>What is standard on every Pronorm kitchen</h2>
+        <p>Several items that are options or modifications on other cabinet lines are part of the standard Pronorm specification.</p>
+        <ul class="cost-included">
+          {included.map((i) => (
+            <li><strong>{i.head}.</strong> {i.body}</li>
+          ))}
+        </ul>
+
+        <h2>What a written quote should itemize</h2>
+        <p>Ask the showroom for a written quote that separates four things: cabinetry, freight, tariff, and installation. Then confirm three more points before you compare it with another quote.</p>
+        <ul>
+          <li>Whether appliances and countertops are inside the number or quoted separately.</li>
+          <li>Which base and tall cabinet depths are being ordered.</li>
+          <li>Which front, in which price group, the quote is based on.</li>
+        </ul>
+        <p>To compare Pronorm with another brand fairly, give both showrooms the same floor plan, the same appliance list, and the same front type.</p>
+
+        <h2>Where Pronorm sits among German kitchen brands</h2>
+        <p>
+          Pronorm is priced below the German luxury names and above the volume brands. If you are weighing it against a luxury brand, read
+          <a href="/compare/siematic-poggenpohl-alternatives">Pronorm as an alternative to SieMatic and Poggenpohl</a>.
+          If you are weighing it against a value brand, read <a href="/compare/pronorm-vs-nobilia">Pronorm vs Nobilia</a> or
+          <a href="/compare/pronorm-vs-bauformat">Pronorm vs Bauformat</a>. Every side-by-side page is listed under
+          <a href="/compare">Compare German kitchen brands</a>.
+        </p>
+
+        <h2>How long it takes</h2>
+        <p>{pronormFacts.leadTime}. Including design, planning, and installation, most projects take 4 to 5 months from first meeting to finished kitchen. Installation itself typically takes 2 to 3 days for a standard kitchen.</p>
+
+        <h2>Pronorm kitchen cost: common questions</h2>
+        <div class="cost-faqs">
+          {faqs.map((f) => (
+            <div class="cost-faq">
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="cost-cta">
+          <a class="btn btn-primary" href="/find-a-dealer">Get a quote from a Pronorm dealer</a>
+          <a class="btn btn-outline" href="/compare">Compare German kitchen brands</a>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <ConsultationCTA />
+</BaseLayout>
+
+<style>
+  .cost-header { padding-bottom: var(--space-xl); }
+  .cost-header h1 { margin-top: 0.5rem; font-size: clamp(2rem, 4vw, 3.2rem); }
+  .cost-header .subtitle { margin-top: 0.75rem; }
+  .cost-answer { margin-top: 1.75rem; font-size: 1.1rem; line-height: 1.75; color: var(--color-charcoal); }
+  .cost-meta { margin-top: 1.5rem; padding-top: 1.25rem; border-top: var(--border-light); font-size: 0.82rem; color: var(--color-graphite); line-height: 1.6; }
+
+  .cost-body { padding-bottom: var(--space-4xl); }
+  .cost-body h2 { margin-top: 2.75rem; margin-bottom: 1rem; font-size: 1.7rem; }
+  .cost-body p, .cost-body li { line-height: 1.8; }
+  .cost-body ul { padding-left: 1.25rem; }
+  .cost-body li { margin-bottom: 0.5rem; }
+  .cost-body a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; }
+
+  .cost-facts { margin: 0; border-top: var(--border-light); }
+  .cost-facts > div { display: grid; grid-template-columns: minmax(9rem, 30%) 1fr; gap: 1rem; padding: 0.9rem 0; border-bottom: var(--border-light); }
+  .cost-facts dt { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-charcoal); }
+  .cost-facts dd { margin: 0; color: var(--color-graphite); line-height: 1.6; }
+
+  .cost-table-wrap { overflow-x: auto; margin: 1.25rem 0; border: var(--border-medium); border-radius: 4px; background: var(--color-pure-white); }
+  .cost-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.95rem; }
+  .cost-table th, .cost-table td { padding: 0.9rem 1rem; text-align: left; vertical-align: top; border-bottom: var(--border-light); line-height: 1.55; }
+  .cost-table thead th { background: var(--color-ivory); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-charcoal); }
+  .cost-table tbody th { width: 24%; font-weight: 600; color: var(--color-charcoal); }
+  .cost-table tbody td { width: 38%; color: var(--color-graphite); }
+  .cost-table tbody tr:last-child th, .cost-table tbody tr:last-child td { border-bottom: none; }
+
+  /* Phones: stack each row so both columns read without sideways scrolling. */
+  @media (max-width: 640px) {
+    .cost-facts > div { grid-template-columns: 1fr; gap: 0.25rem; }
+    .cost-table-wrap { overflow-x: visible; }
+    .cost-table { min-width: 0; }
+    .cost-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
+    .cost-table, .cost-table tbody, .cost-table tr, .cost-table tbody th, .cost-table tbody td { display: block; width: 100%; }
+    .cost-table tbody tr { padding: 1rem; border-bottom: var(--border-light); }
+    .cost-table tbody tr:last-child { border-bottom: none; }
+    .cost-table tbody th, .cost-table tbody td { padding: 0; border-bottom: none; }
+    .cost-table tbody th { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.6rem; }
+    .cost-table tbody td { margin-bottom: 0.6rem; }
+    .cost-table tbody td:last-child { margin-bottom: 0; }
+    .cost-table tbody td::before { content: attr(data-col); display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-charcoal); }
+  }
+
+  .cost-included { list-style: none; padding-left: 0 !important; }
+  .cost-included li { padding: 0.9rem 0; border-bottom: var(--border-light); margin-bottom: 0; }
+  .cost-included li:last-child { border-bottom: none; }
+
+  .cost-faq { padding: 1.25rem 0; border-bottom: var(--border-light); }
+  .cost-faq:last-child { border-bottom: none; }
+  .cost-faq h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+  .cost-faq p { margin: 0; color: var(--color-graphite); }
+
+  .cost-cta { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 3rem; }
+</style>

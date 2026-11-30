@@ -1,0 +1,318 @@
+---
+/*
+  /compare/siematic-poggenpohl-alternatives/
+
+  Built from the sourced SieMatic and Poggenpohl entries in
+  src/data/comparisons.ts, so the three pages cannot drift apart.
+  Same rules apply: every competitor fact needs a public source, no
+  competitor prices, and the page must say where the other brand is
+  the better choice.
+*/
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConsultationCTA from '@/components/ConsultationCTA.astro';
+import { comparisons, pronormFacts, type Comparison } from '@/data/comparisons';
+
+const PUBLISHED = '2026-11-30';
+const url = 'https://pronormusa.com/compare/siematic-poggenpohl-alternatives/';
+const title = 'Pronorm as an Alternative to SieMatic and Poggenpohl';
+const description =
+  'Looking for a German kitchen like SieMatic or Poggenpohl at a lower ticket? How Pronorm compares on factory, design, American cabinet depths, price position, and US showrooms, and when to stay with the luxury brand.';
+
+function bySlug(slug: string): Comparison {
+  const found = comparisons.find((c) => c.slug === slug);
+  if (!found) throw new Error(`Missing comparison data for ${slug}`);
+  return found;
+}
+
+const siematic = bySlug('pronorm-vs-siematic');
+const poggenpohl = bySlug('pronorm-vs-poggenpohl');
+
+/* Row labels differ slightly between entries, so match on the first that exists. */
+function cell(c: Comparison, labels: string[]): string {
+  const row = c.rows.find((r) => labels.includes(r.label));
+  if (!row) throw new Error(`Missing row ${labels.join(' / ')} for ${c.slug}`);
+  return row.other;
+}
+
+const rows = [
+  { label: 'Company', pronorm: pronormFacts.founded, labels: ['Company'] },
+  { label: 'Made in', pronorm: pronormFacts.madeIn, labels: ['Made in'] },
+  { label: 'Design structure', pronorm: pronormFacts.lines, labels: ['Design structure', 'Product structure'] },
+  { label: 'Cabinet depth for US rooms', pronorm: pronormFacts.depth, labels: ['Cabinet depth for US rooms'] },
+  { label: 'Price position', pronorm: `${pronormFacts.price}; premium mid-range`, labels: ['Price position'] },
+  { label: 'US presence', pronorm: pronormFacts.usPresence, labels: ['US presence', 'US showrooms'] },
+  { label: 'Lead time', pronorm: pronormFacts.leadTime, labels: ['Lead time'] },
+  { label: 'Hardware', pronorm: pronormFacts.hardware, labels: [] as string[] },
+].map((r) => ({
+  label: r.label,
+  pronorm: r.pronorm,
+  siematic: r.labels.length ? cell(siematic, r.labels) : 'Ask the showroom which hardware is specified on your quote',
+  poggenpohl: r.labels.length ? cell(poggenpohl, r.labels) : 'Ask the showroom which hardware is specified on your quote',
+}));
+
+const keep = [
+  'A German fitted kitchen engineered as one system and made to order for your room.',
+  'The same kitchen-making region. Pronorm builds in Vlotho; SieMatic builds in Löhne and Poggenpohl in Herford, neighboring towns in Eastern Westphalia.',
+  'Handleless design. Y-line uses an integrated grip profile and X-line a curved C-shaped profile.',
+  'Major-brand hardware from Blum, Hettich, and Grass, with soft-close as standard.',
+  'Manufacturing to a 0.1 mm tolerance.',
+];
+
+const giveUp = [
+  'The SieMatic or Poggenpohl name, and the history that comes with it. Poggenpohl was founded in 1892 and SieMatic in 1929; Pronorm has built kitchens since 1972.',
+  'Their signature designs: SieMatic’s Pure, Urban, and Classic style collections, and Poggenpohl lines such as +SEGMENTO and +MODO.',
+  'A luxury brand showroom. Poggenpohl runs brand showrooms in major US cities, including a flagship in SoHo, New York.',
+  'Coverage. Pronorm is sold through authorized showrooms in five western states. If none serves your area, a local SieMatic or Poggenpohl showroom is the better choice.',
+];
+
+/* Other German brands worth a quote, each with its own sourced comparison page. */
+const others = [
+  { slug: 'pronorm-vs-leicht', brand: 'Leicht', note: 'Has the larger and longer-established US showroom network.' },
+  { slug: 'pronorm-vs-hacker', brand: 'Häcker', note: 'A large family-owned maker with its own North American headquarters in Miami and a range the company describes as value-driven to premium.' },
+  { slug: 'pronorm-vs-bauformat', brand: 'Bauformat', note: 'Runs a US subsidiary and a wide price ladder that reaches lower entry points.' },
+  { slug: 'pronorm-vs-nobilia', brand: 'Nobilia', note: 'Europe’s largest kitchen manufacturer and the value benchmark; usually wins on entry price.' },
+];
+
+const faqs = [
+  {
+    q: 'What is a good alternative to SieMatic or Poggenpohl?',
+    a: 'Pronorm is a German fitted-kitchen brand positioned in the premium mid-range, below SieMatic and Poggenpohl on price. It is made in Vlotho, in the same Eastern Westphalia region, with handleless Y-line and X-line and handled Proline128. Typical installed kitchens in the US run $40,000 to $150,000+. Leicht, Häcker, Bauformat, and Nobilia are other German brands worth a quote.',
+  },
+  {
+    q: 'Is Pronorm cheaper than SieMatic and Poggenpohl?',
+    a: 'Generally yes. Pronorm is positioned in the premium mid-range, with typical installed kitchens at $40,000 to $150,000+. SieMatic and Poggenpohl sell in the luxury segment. None of the three publishes a US price list, so compare written quotes on the same plan.',
+  },
+  {
+    q: 'Is Pronorm made in the same place as SieMatic and Poggenpohl?',
+    a: 'They are made in neighboring towns. Pronorm builds in Vlotho, SieMatic in Löhne, and Poggenpohl in Herford, all in the Eastern Westphalia kitchen region of Germany.',
+  },
+  {
+    q: 'Does Pronorm make handleless kitchens like SieMatic or Poggenpohl +SEGMENTO?',
+    a: 'Yes. Pronorm Y-line uses an integrated grip profile and X-line a curved C-shaped profile. Both can be combined with handled Proline128 fronts in one kitchen.',
+  },
+  {
+    q: 'What do I give up by choosing Pronorm over SieMatic or Poggenpohl?',
+    a: 'The luxury brand name and heritage, the signature style collections and design lines, and a brand flagship showroom. Pronorm is also sold through a smaller US network, in California, Arizona, Colorado, Nevada, and Washington.',
+  },
+  {
+    q: 'Does Pronorm fit American appliances?',
+    a: 'Pronorm ships base cabinets 625 mm deep on Y-line and X-line, and 615 mm deep on Proline128, as standard for US orders. Ask any showroom you are comparing which base and tall cabinet depths it orders for US appliances.',
+  },
+];
+
+/* Merge both source lists, dropping duplicates by URL. */
+const sources = [...siematic.sources, ...poggenpohl.sources].filter(
+  (s, i, all) => all.findIndex((o) => o.url === s.url) === i,
+);
+
+const reviewedLabel = new Date(`${PUBLISHED}T12:00:00Z`).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    mainEntityOfPage: url,
+    author: { '@type': 'Organization', name: 'Pronorm USA', url: 'https://pronormusa.com/' },
+    publisher: { '@id': 'https://pronormusa.com/#organization' },
+    datePublished: PUBLISHED,
+    dateModified: PUBLISHED,
+    about: [
+      { '@type': 'Brand', name: 'Pronorm' },
+      { '@type': 'Brand', name: 'SieMatic' },
+      { '@type': 'Brand', name: 'Poggenpohl' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://pronormusa.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Compare', item: 'https://pronormusa.com/compare/' },
+      { '@type': 'ListItem', position: 3, name: 'Alternatives to SieMatic and Poggenpohl', item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} schema={schema} ogType="article">
+  <article class="alt-page">
+    <header class="alt-header section">
+      <div class="container-narrow">
+        <a href="/compare" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          All comparisons
+        </a>
+        <span class="overline" style="margin-top: 1.5rem; display: block;">Brand alternatives</span>
+        <h1>Pronorm as an Alternative to SieMatic and Poggenpohl</h1>
+        <p class="subtitle">For US homeowners and designers who want a German fitted kitchen at a lower ticket than the luxury names.</p>
+        <p class="alt-summary">
+          <strong>Pronorm is a German fitted-kitchen brand positioned below SieMatic and Poggenpohl on price.</strong>
+          It is made to order in Vlotho, in the same Eastern Westphalia region, with handleless and handled lines on one platform
+          and base cabinets at American depths as standard. Typical installed kitchens in the US run $40,000 to $150,000+.
+          Choose SieMatic or Poggenpohl when the name, a signature design, or a nearby brand showroom is part of what you are buying.
+        </p>
+        <p class="alt-meta">By Pronorm USA · Last reviewed <time datetime={PUBLISHED}>{reviewedLabel}</time> · We sell Pronorm, so read this as one side’s honest account and check the sources below.</p>
+      </div>
+    </header>
+
+    <section class="alt-body">
+      <div class="container-narrow">
+        <h2>Pronorm, SieMatic, and Poggenpohl at a glance</h2>
+        <div class="alt-table-wrap">
+          <table class="alt-table">
+            <thead>
+              <tr>
+                <th scope="col"><span class="visually-hidden">Attribute</span></th>
+                <th scope="col">Pronorm</th>
+                <th scope="col">SieMatic</th>
+                <th scope="col">Poggenpohl</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.label}</th>
+                  <td data-brand="Pronorm">{r.pronorm}</td>
+                  <td data-brand="SieMatic">{r.siematic}</td>
+                  <td data-brand="Poggenpohl">{r.poggenpohl}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2>What you keep with Pronorm</h2>
+        <ul>
+          {keep.map((item) => <li>{item}</li>)}
+        </ul>
+
+        <h2>What you give up</h2>
+        <ul>
+          {giveUp.map((item) => <li>{item}</li>)}
+        </ul>
+
+        <h2>When to stay with SieMatic or Poggenpohl</h2>
+        <ul>
+          {[...siematic.chooseOther, ...poggenpohl.chooseOther].map((item) => <li>{item}</li>)}
+        </ul>
+
+        <h2>When Pronorm is the better fit</h2>
+        <ul>
+          <li>You want German system engineering without a luxury-brand premium.</li>
+          <li>You want American-depth base cabinets as standard.</li>
+          <li>You want to put more of the budget into appliances, stone, or lighting.</li>
+          <li>A Pronorm dealer serves your area.</li>
+        </ul>
+
+        <h2>Other German brands worth a quote</h2>
+        <p>Pronorm is not the only German kitchen priced below the luxury names. Each of these has its own side-by-side page.</p>
+        <ul>
+          {others.map((o) => (
+            <li><a href={`/compare/${o.slug}`}>{o.brand}</a>. {o.note}</li>
+          ))}
+        </ul>
+
+        <h2>How to compare quotes fairly</h2>
+        <p>None of these brands publishes a US price list. Give each showroom the same floor plan, the same appliance list, and the same front type, then ask for a written quote that separates cabinetry, freight, tariff, and installation. Ask which base and tall cabinet depths are being ordered and whether any fillers or custom-depth charges are included. For what moves a Pronorm quote, read <a href="/cost">How much does a Pronorm kitchen cost?</a></p>
+
+        <h2>Common questions</h2>
+        <div class="alt-faqs">
+          {faqs.map((f) => (
+            <div class="alt-faq">
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </div>
+          ))}
+        </div>
+
+        <h2>Sources</h2>
+        <ul class="alt-sources">
+          {sources.map((s) => (
+            <li><a href={s.url} rel="noopener nofollow" target="_blank">{s.label}</a></li>
+          ))}
+          <li>Pronorm facts: <a href="/faq">Pronorm USA FAQ</a> and <a href="/about">About Pronorm USA</a></li>
+        </ul>
+
+        <h2>Side-by-side pages</h2>
+        <ul>
+          <li><a href="/compare/pronorm-vs-siematic">Pronorm vs SieMatic</a></li>
+          <li><a href="/compare/pronorm-vs-poggenpohl">Pronorm vs Poggenpohl</a></li>
+          <li><a href="/compare">All German kitchen brand comparisons</a></li>
+        </ul>
+
+        <div class="alt-cta">
+          <a class="btn btn-primary" href="/find-a-dealer">Find a Pronorm dealer</a>
+          <a class="btn btn-outline" href="/cost">See what a Pronorm kitchen costs</a>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <ConsultationCTA />
+</BaseLayout>
+
+<style>
+  .alt-header { padding-bottom: var(--space-xl); }
+  .alt-header h1 { margin-top: 0.5rem; font-size: clamp(2rem, 4vw, 3.2rem); }
+  .alt-header .subtitle { margin-top: 0.75rem; }
+  .alt-summary { margin-top: 1.75rem; font-size: 1.1rem; line-height: 1.75; color: var(--color-charcoal); }
+  .alt-meta { margin-top: 1.5rem; padding-top: 1.25rem; border-top: var(--border-light); font-size: 0.82rem; color: var(--color-graphite); line-height: 1.6; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 500; color: var(--color-graphite); text-transform: uppercase; letter-spacing: 0.08em; }
+  .back-link:hover { color: var(--color-copper); }
+
+  .alt-body { padding-bottom: var(--space-4xl); }
+  .alt-body h2 { margin-top: 2.75rem; margin-bottom: 1rem; font-size: 1.7rem; }
+  .alt-body p, .alt-body li { line-height: 1.8; }
+  .alt-body ul { padding-left: 1.25rem; }
+  .alt-body li { margin-bottom: 0.5rem; }
+  .alt-body a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; }
+
+  .alt-table-wrap { overflow-x: auto; border: var(--border-medium); border-radius: 4px; background: var(--color-pure-white); }
+  .alt-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.9rem; }
+  .alt-table th, .alt-table td { padding: 0.9rem 0.75rem; overflow-wrap: break-word; text-align: left; vertical-align: top; border-bottom: var(--border-light); line-height: 1.55; }
+  .alt-table thead th { background: var(--color-ivory); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-charcoal); }
+  .alt-table tbody th { width: 19%; font-weight: 600; color: var(--color-charcoal); }
+  .alt-table tbody td { width: 27%; color: var(--color-graphite); }
+  .alt-table tbody tr:last-child th, .alt-table tbody tr:last-child td { border-bottom: none; }
+
+  /* Phones: stack each row so all three brands read without sideways scrolling. */
+  @media (max-width: 760px) {
+    .alt-table-wrap { overflow-x: visible; }
+    .alt-table { table-layout: auto; }
+    .alt-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
+    .alt-table, .alt-table tbody, .alt-table tr, .alt-table tbody th, .alt-table tbody td { display: block; width: 100%; }
+    .alt-table tbody tr { padding: 1rem; border-bottom: var(--border-light); }
+    .alt-table tbody tr:last-child { border-bottom: none; }
+    .alt-table tbody th, .alt-table tbody td { padding: 0; border-bottom: none; }
+    .alt-table tbody th { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.6rem; }
+    .alt-table tbody td { margin-bottom: 0.6rem; }
+    .alt-table tbody td:last-child { margin-bottom: 0; }
+    .alt-table tbody td::before { content: attr(data-brand); display: block; font-size: 0.8rem; font-weight: 600; color: var(--color-charcoal); }
+  }
+
+  .alt-faq { padding: 1.25rem 0; border-bottom: var(--border-light); }
+  .alt-faq:last-child { border-bottom: none; }
+  .alt-faq h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+  .alt-faq p { margin: 0; color: var(--color-graphite); }
+
+  .alt-sources { font-size: 0.9rem; }
+  .alt-cta { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 3rem; }
+
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+</style>

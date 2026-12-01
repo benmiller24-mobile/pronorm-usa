@@ -1,0 +1,207 @@
+---
+/*
+  Shared layout for Magazine articles: header, hero, body slot, optional FAQ
+  with FAQPage schema, call-to-action box, and related articles.
+  Older articles carry their own copy of this markup and styles; new ones
+  should use this layout so the look stays in one place.
+*/
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConsultationCTA from '@/components/ConsultationCTA.astro';
+
+interface Faq { q: string; a: string }
+interface Related { href: string; image: string; category: string; title: string }
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  readTime: string;
+  /** ISO date, YYYY-MM-DD */
+  date: string;
+  subtitle: string;
+  hero: { src: string; alt: string };
+  faqs?: Faq[];
+  faqHeading?: string;
+  cta: { heading: string; text: string; href: string; label: string };
+  related: Related[];
+}
+
+const { slug, title, description, category, readTime, date, subtitle, hero, faqs = [], faqHeading = 'Common questions', cta, related } = Astro.props;
+
+const url = `https://pronormusa.com/magazine/${slug}/`;
+const dateLabel = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const schema: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    mainEntityOfPage: url,
+    image: `https://pronormusa.com${hero.src}`,
+    author: { '@type': 'Organization', name: 'Pronorm USA', url: 'https://pronormusa.com/' },
+    publisher: { '@id': 'https://pronormusa.com/#organization' },
+    datePublished: date,
+    dateModified: date,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://pronormusa.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Magazine', item: 'https://pronormusa.com/magazine/' },
+      { '@type': 'ListItem', position: 3, name: title, item: url },
+    ],
+  },
+];
+if (faqs.length > 0) {
+  schema.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+---
+
+<BaseLayout title={title} description={description} schema={schema} ogType="article">
+  <article class="article-page">
+    <header class="article-header section">
+      <div class="container-narrow">
+        <a href="/magazine" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Magazine
+        </a>
+        <span class="overline" style="margin-top: 1.5rem; display: block;">{category} · {readTime} read</span>
+        <h1 style="margin-top: 0.5rem; font-size: clamp(2rem, 4vw, 3.2rem);">{title}</h1>
+        <p class="subtitle" style="margin-top: 0.75rem;">{subtitle}</p>
+        <div class="article-meta">
+          <span>By Pronorm USA</span>
+          <span>·</span>
+          <time datetime={date}>{dateLabel}</time>
+        </div>
+      </div>
+    </header>
+
+    <div class="article-hero">
+      <div class="container">
+        <img src={hero.src} alt={hero.alt} style="width:100%;aspect-ratio:21/9;object-fit:cover;border-radius:4px;" />
+      </div>
+    </div>
+
+    <div class="article-body section">
+      <div class="container-narrow">
+        <slot />
+
+        {faqs.length > 0 && (
+          <>
+            <h2>{faqHeading}</h2>
+            <div class="article-faqs">
+              {faqs.map((f) => (
+                <div class="article-faq">
+                  <h3>{f.q}</h3>
+                  <p>{f.a}</p>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        <div class="article-cta-box">
+          <h3>{cta.heading}</h3>
+          <p>{cta.text}</p>
+          <a href={cta.href} class="btn btn-primary">{cta.label}</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="section bg-ivory">
+    <div class="container">
+      <h3 style="margin-bottom: var(--space-xl);">Continue Reading</h3>
+      <div class="related-grid">
+        {related.map((r) => (
+          <a href={r.href} class="article-card">
+            <img src={r.image} alt={r.title} loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;" />
+            <div style="padding: 1rem 0;"><span class="overline">{r.category}</span><h4 style="margin-top: 0.3rem;">{r.title}</h4></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ConsultationCTA />
+</BaseLayout>
+
+<style>
+  .back-link {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.78rem; font-weight: 500; color: var(--color-warm-gray);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    transition: color var(--duration-fast) ease;
+  }
+  .back-link:hover { color: var(--color-copper); }
+
+  .article-meta {
+    display: flex; gap: 0.5rem; align-items: center;
+    font-size: 0.82rem; color: var(--color-warm-gray); margin-top: 1.5rem;
+    padding-top: 1.5rem; border-top: var(--border-light);
+  }
+
+  .article-hero { padding-bottom: var(--space-2xl); }
+
+  /* Body content arrives through the slot, so these rules must be global. */
+  .article-body :global(h2) { margin-top: 2.5rem; margin-bottom: 1rem; font-size: 1.8rem; }
+  .article-body :global(h3) { margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.3rem; }
+  .article-body :global(p) { margin-bottom: 1rem; line-height: 1.8; }
+  .article-body :global(ul) { margin-bottom: 1rem; padding-left: 1.5rem; }
+  .article-body :global(li) { margin-bottom: 0.5rem; line-height: 1.8; }
+  .article-body :global(a:not(.btn)) { text-decoration: underline; text-underline-offset: 3px; }
+  .article-body :global(.lead) { font-size: 1.15rem; font-family: var(--font-display); font-style: italic; color: var(--color-graphite); line-height: 1.6; margin-bottom: 2rem; }
+
+  .article-body :global(.article-figure) { margin: 2rem 0; }
+  .article-body :global(.article-figure img) { display: block; width: 100%; border-radius: 4px; }
+  .article-body :global(.article-figure figcaption) { margin-top: 0.6rem; font-size: 0.85rem; color: var(--color-warm-gray); line-height: 1.5; }
+  .article-body :global(.article-figures) { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-lg); margin: 2rem 0; }
+  .article-body :global(.article-figures .article-figure) { margin: 0; }
+  .article-body :global(.article-figures img) { aspect-ratio: 4/5; object-fit: cover; }
+
+  .article-body :global(.article-table-wrap) { overflow-x: auto; margin: 1.5rem 0; border: var(--border-medium); border-radius: 4px; background: var(--color-pure-white); }
+  .article-body :global(.article-table) { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .article-body :global(.article-table th), .article-body :global(.article-table td) { padding: 0.85rem 1rem; text-align: left; vertical-align: top; border-bottom: var(--border-light); line-height: 1.55; }
+  .article-body :global(.article-table thead th) { background: var(--color-ivory); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-charcoal); }
+  .article-body :global(.article-table tbody th) { font-weight: 600; color: var(--color-charcoal); white-space: nowrap; }
+  .article-body :global(.article-table tbody td) { color: var(--color-graphite); }
+  .article-body :global(.article-table tbody tr:last-child th), .article-body :global(.article-table tbody tr:last-child td) { border-bottom: none; }
+
+  .article-faq { padding: 1.1rem 0; border-bottom: var(--border-light); }
+  .article-faq:last-child { border-bottom: none; }
+  .article-faq h3 { margin-top: 0; font-size: 1.15rem; }
+  .article-faq p { margin: 0; color: var(--color-graphite); }
+
+  .article-cta-box {
+    margin-top: 3rem; padding: 2.5rem; background: var(--color-ivory); border-left: 3px solid var(--color-copper);
+  }
+  .article-cta-box h3 { margin-top: 0; font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .article-cta-box p { margin-bottom: 1.5rem; }
+
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xl); }
+  .article-card { display: block; text-decoration: none; }
+  .article-card img { transition: transform var(--duration-slow) var(--ease-out); }
+  .article-card:hover img { transform: scale(1.03); }
+  .article-card h4 { font-size: 1rem; line-height: 1.3; }
+
+  @media (max-width: 768px) {
+    .related-grid { grid-template-columns: 1fr; }
+    .article-body :global(.article-figures) { grid-template-columns: 1fr; }
+    .article-body :global(.article-table tbody th) { white-space: normal; }
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+/*
+  Source: pronorm.de "Ergonomics in the kitchen" (November 2026). Rewritten
+  for US readers with inch conversions. Pronorm-specific statements must stay
+  with the source. The 36-inch counter height, the elbow rule of thumb, and
+  the NKBA aisle widths are general US planning conventions.
+*/
+import ArticleLayout from '@/layouts/ArticleLayout.astro';
+
+const slug = 'kitchen-ergonomics-guide';
+const IMG = `/images/magazine/${slug}/`;
+
+const faqs = [
+  {
+    q: 'What is the ideal kitchen countertop height?',
+    a: 'It depends on your height and how you move, not on a standard. The right height lets you work with a relaxed posture. Pronorm sets it through the combination of cabinet height, toe-kick height, and countertop thickness, so it can be matched to the person.',
+  },
+  {
+    q: 'How much space should there be between a kitchen island and the cabinets?',
+    a: 'Pronorm recommends about 100 to 120 cm, roughly 39 to 47 inches, as a general guideline. That lets drawers and doors open fully and leaves room to move. The right figure depends on the room and on how many people cook at once.',
+  },
+  {
+    q: 'How do you plan ergonomic kitchen storage?',
+    a: 'Store what you use most close to where you use it, at a height you can reach easily. Drawers and pull-outs in base cabinets bring pots, dishes, and food to you, which cuts down on bending, stretching, and searching.',
+  },
+  {
+    q: 'Why does ergonomics matter in kitchen planning?',
+    a: 'A kitchen is used every day for many years. Working heights fitted to the person, short distances between sink, cooktop, and counter, and enough room to move make daily tasks easier and reduce physical strain.',
+  },
+  {
+    q: 'Can a Pronorm kitchen be set to my working height?',
+    a: 'Yes. Pronorm cabinets are built on a grid system with several cabinet heights and toe-kick heights, including the taller PLUS cabinet height, so the working height can be adjusted to the people who use the kitchen.',
+  },
+];
+
+const related = [
+  { href: '/magazine/kitchen-lighting-guide', image: '/images/magazine/kitchen-lighting-guide/01-lighting-wide.webp', category: 'Guide', title: 'Kitchen Lighting: Planning Light That Works and Feels Right' },
+  { href: '/magazine/german-vs-american-kitchens', image: '/images/style-gallery/EV_Eiche-angora-grau_LM_Mattlack-sand_GE-Messinggebuerstet-BEITRAG.jpg', category: 'Guide', title: 'German Fitted Kitchens vs. American Cabinetry' },
+  { href: '/magazine/best-of-design-award-old-rose-kitchen', image: '/images/magazine/best-of-design-award-old-rose-kitchen/01-kitchen-evening-wide.webp', category: 'Design', title: 'The Old Rose Kitchen That Won a Best of Design Award' },
+];
+---
+
+<ArticleLayout
+  slug={slug}
+  title="Kitchen Ergonomics: Planning a Kitchen That Fits You"
+  description="How to plan an ergonomic kitchen: the right countertop height for your body, short distances between sink and cooktop, island clearances in inches, reachable storage, and task lighting."
+  category="Guide"
+  readTime="6 min"
+  date="2026-12-01"
+  subtitle="Countertop height, distances, island clearance, storage, and light: five decisions that make a kitchen comfortable for decades."
+  hero={{ src: `${IMG}01-ergonomics-wide.webp`, alt: 'Family cooking together at the island of a light Pronorm kitchen' }}
+  faqs={faqs}
+  faqHeading="Kitchen ergonomics: common questions"
+  cta={{ heading: 'Have your kitchen fitted to you', text: 'An authorized Pronorm dealer plans working heights, clearances, and storage around the people who will use the kitchen.', href: '/request-consultation', label: 'Request a Consultation' }}
+  related={related}
+>
+  <p class="lead">You will use your kitchen every day for many years. How it looks matters on day one. How it fits your body matters on every day after that.</p>
+
+  <p>Kitchen ergonomics comes down to five things: the height you work at, the distances you walk, the room you have to move, how easily you reach what you store, and how well you can see. None of them has one right answer. Each depends on who uses the kitchen and how.</p>
+
+  <h2>1. Start with the right working height</h2>
+  <p>Most American kitchens are built with a 36-inch counter, whoever lives there. That suits some people and leaves others hunched or reaching. A common rule of thumb puts the work surface a few inches below your bent elbow, so the right height for someone 5 ft 2 in is not the right height for someone 6 ft 3 in.</p>
+
+  <p>In a Pronorm kitchen the working height comes from three parts: the cabinet height, the toe-kick height, and the countertop thickness. Pronorm builds on a <a href="/product-lines/proline128">grid system</a> with several cabinet and toe-kick heights, including the taller PLUS cabinet height. Your dealer combines them to reach the height that suits you, and the taller cabinet adds storage at the same time.</p>
+
+  <p>The same thinking applies to tables, breakfast bars, and seating. Plan each one for what you will do there, so sitting and working are both comfortable.</p>
+
+  <div class="article-figures">
+    <figure class="article-figure">
+      <img src={`${IMG}02-working-height.webp`} alt="Woman working at a countertop set to a comfortable height" loading="lazy" />
+      <figcaption>A countertop at the right height lets you work with a relaxed posture.</figcaption>
+    </figure>
+    <figure class="article-figure">
+      <img src={`${IMG}04-cooking-together.webp`} alt="Two people preparing food side by side at a kitchen counter" loading="lazy" />
+      <figcaption>Plan for everyone who cooks, not only the tallest or shortest.</figcaption>
+    </figure>
+  </div>
+
+  <h2>2. Keep the distances short</h2>
+  <p>Prepping, cooking, and cleaning up send you between the same three places again and again: the sink, the cooktop, and the counter between them. Place them so the routes you walk most are the shortest ones. A layout planned around those routines works naturally. One that ignores them adds steps to every meal.</p>
+
+  <h2>3. Leave room to move</h2>
+  <p>Short distances are half of it. You also need room to open a drawer, pass someone, and turn around with a hot pan.</p>
+
+  <p>This matters most around an island. Pronorm recommends about 100 to 120 cm between an island and the cabinets facing it, roughly 39 to 47 inches. That lines up with US practice: the National Kitchen and Bath Association recommends a work aisle of at least 42 inches for one cook and 48 inches for more than one.</p>
+
+  <p>More floor is not automatically better. The goal is to use the room well, with enough space to move and work, without stretching the distances you just shortened.</p>
+
+  <figure class="article-figure">
+    <img src={`${IMG}03-island-clearance.webp`} alt="Kitchen island with clear space between it and the tall cabinets behind" loading="lazy" style="aspect-ratio: 4/3; object-fit: cover;" />
+    <figcaption>Clearance around the island lets drawers and doors open fully.</figcaption>
+  </figure>
+
+  <h2>4. Put storage where you can reach it</h2>
+  <p>Keep what you use most close to where you use it. Pots near the cooktop, dishes near the dishwasher, knives near the prep area.</p>
+
+  <p>Then make it easy to reach. Drawers and pull-outs in base cabinets bring pots, dishes, and food out to you. A fixed shelf behind a door makes you kneel and reach to the back. Over years of daily use, that difference in bending and stretching adds up. See <a href="/product-lines/equipment#storage">storage solutions</a> for pull-outs and corner units, and the <a href="/product-lines/equipment#new-2027">2027 pantry cabinet</a>.</p>
+
+  <figure class="article-figure">
+    <img src={`${IMG}06-tall-cabinets.webp`} alt="Kitchen with tall cabinets and wall cabinets at reachable heights" loading="lazy" />
+    <figcaption>Tall cabinets keep everyday storage within easy reach.</figcaption>
+  </figure>
+
+  <h2>5. Light the work surface</h2>
+  <p>Seeing clearly is part of working comfortably. Countertops should be lit as evenly as possible, so you are not chopping in your own shadow. Pronorm integrates lighting through spotlights, illuminated wall shelves, niches, and lighting built into wall cabinets and handle profiles. Our <a href="/magazine/kitchen-lighting-guide">kitchen lighting guide</a> covers how to plan it.</p>
+
+  <figure class="article-figure">
+    <img src={`${IMG}05-task-lighting.webp`} alt="Man chopping at a countertop under even task lighting" loading="lazy" style="aspect-ratio: 4/3; object-fit: cover;" />
+    <figcaption>Even task light across the countertop.</figcaption>
+  </figure>
+
+  <h2>The five decisions at a glance</h2>
+  <div class="article-table-wrap">
+    <table class="article-table">
+      <thead>
+        <tr><th scope="col">Decision</th><th scope="col">What to settle</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Working height</th><td>Fit it to the people who cook, using cabinet height, toe-kick height, and countertop thickness</td></tr>
+        <tr><th scope="row">Distances</th><td>Shortest routes between sink, cooktop, and main counter</td></tr>
+        <tr><th scope="row">Clearance</th><td>About 39 to 47 inches (100 to 120 cm) between an island and facing cabinets</td></tr>
+        <tr><th scope="row">Storage</th><td>Most-used items nearest their task, in drawers and pull-outs</td></tr>
+        <tr><th scope="row">Light</th><td>Even light on every work surface</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>There is no single formula</h2>
+  <p>An ergonomic kitchen is a personal one. What counts is how you use it and what matters to the people who work in it every day. Settle working heights, distances, clearances, storage, and lighting at the start, and the kitchen will look right and stay comfortable for years.</p>
+</ArticleLayout>

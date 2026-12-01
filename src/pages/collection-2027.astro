@@ -1,0 +1,332 @@
+---
+/*
+  /collection-2027/ — what is new in Pronorm's 2027 collection.
+
+  Sources: Pronorm's KM Küchenmeile 2026 press release and "feels like you"
+  trade-fair journal, and the kitchen pages on pronorm.de. Colour, worktop
+  and handle facts must match src/pages/product-lines/surfaces.astro.
+  Only call something "new" if Pronorm's own material does.
+*/
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConsultationCTA from '@/components/ConsultationCTA.astro';
+import { galleryItems } from '@/data/gallery';
+
+const PUBLISHED = '2026-12-01';
+const url = 'https://pronormusa.com/collection-2027/';
+const title = 'Pronorm 2027 Collection: What Is New';
+const description =
+  'The Pronorm 2027 collection: calm beige and grey tones, textured fronts, rounded end panels, a glass-framed display door, a pantry cabinet, a swing-out shelf, and nine new kitchens.';
+
+const G = '/images/gallery/2027/';
+
+/* The nine kitchens Pronorm published for the collection, in the order shown here. */
+const kitchenSlugs = [
+  'walnut-curved-forms-island',
+  'beige-island-curved-forms',
+  'white-light-wood',
+  'red-island-dark-wood',
+  'blue-shaker-island',
+  'natural-tones-island',
+  'gray-light-wood',
+  'home-bar-wine-cooler',
+  'prep-kitchen-laundry-room',
+];
+const kitchens = kitchenSlugs.map((slug) => {
+  const found = galleryItems.find((g) => g.slug === slug);
+  if (!found) throw new Error(`2027 kitchen not found in gallery data: ${slug}`);
+  return found;
+});
+
+const glance = [
+  { label: 'Shown', value: 'KM Küchenmeile, 19 to 25 September 2026, at the Pronorm exhibition centre in Vlotho' },
+  { label: 'Motto', value: '"feels like you": kitchens planned around the people who use them' },
+  { label: 'Colour', value: 'Calm beige and grey tones, with richer accents in buffalo ruby, indigo blue natural, and eucalyptus green natural' },
+  { label: 'Texture', value: 'Structured and tactile fronts next to ultra-matt lacquer' },
+  { label: 'Form', value: 'Rounded end panels and a new glass-framed door for display cabinets' },
+  { label: 'Function', value: 'A new pantry cabinet, a swing-out shelf, and a cabinet solution for the Quooker' },
+  { label: 'Platform', value: 'Four product lines on one 128 mm grid, with more than 260 front variants' },
+];
+
+const forms = [
+  {
+    img: `${G}walnut-curved-island--kitchen-wood-rounded-side-panels.webp`,
+    alt: 'Rounded end panel in real walnut veneer',
+    head: 'Rounded end panels',
+    body: 'Curved panels close off an island or a tall run with a softer line. They come in lacquer, organic glass, or walnut veneer, so the curve can match the fronts beside it.',
+  },
+  {
+    img: `${G}beige-curved-island--kitchen-display-cabinet-glass-door.webp`,
+    alt: 'Display cabinet with a bronze-coloured aluminium and glass frame',
+    head: 'Glass-framed display door',
+    body: 'A new door with an aluminium frame around glass. It turns a section of tall cabinets into a lit display for glassware, ceramics, and favourite pieces.',
+  },
+];
+
+const functions = [
+  {
+    img: `${G}blue--country-style-kitchen-pantry-cabinet.webp`,
+    alt: 'Open pantry cabinet with shelves and a pull-out worktop',
+    head: 'Pantry cabinet',
+    body: 'Groceries, utensils, and small appliances behind one pair of doors, with an integrated pull-out shelf that adds worktop when you need it.',
+  },
+  {
+    img: `${G}blue--kitchen-swing-out-shelf.webp`,
+    alt: 'Swing-out shelf holding a kitchen machine inside an island',
+    head: 'Swing-out shelf',
+    body: 'A shelf that swings out of the base cabinet, so storage deep inside an island is easy to reach.',
+  },
+  {
+    img: `${G}gray--kitchen-quooker-cabinet.webp`,
+    alt: 'Cabinet solution for a Quooker boiling-water tap in the sink base',
+    head: 'Quooker cabinet',
+    body: 'A cabinet solution for the Quooker boiling-water tap, planned into the sink base so the technology stays out of sight.',
+  },
+];
+
+const palette = [
+  { head: 'Calm beige and grey', body: 'Wool white, caramel beige, desert beige, pebble grey, and carbon grey form the neutral base. The same colours now run through more front programmes and product lines, so areas can be matched or set apart.' },
+  { head: 'Natural colour and wood', body: 'Wool white natural, ash light, indigo blue natural, and eucalyptus green natural sit alongside oak barrique, Lirio almond, and Sherwood dark brown.' },
+  { head: 'Texture you can feel', body: 'Soft teak and indigo blue natural carry a wood texture. Buffalo ruby is finely textured and close to leather. Natural linen has a fine textile look.' },
+];
+
+const faqs = [
+  {
+    q: 'What is new in the Pronorm 2027 collection?',
+    a: 'New fronts and surfaces in calm beige and grey tones, structured and tactile finishes, rounded end panels, a new glass-framed door for display cabinets, a new pantry cabinet, a swing-out shelf, and a cabinet solution for the Quooker boiling-water tap. Pronorm also extended colour continuity across its ranges and product lines, added eight worktop decors, and added colour-matched handles.',
+  },
+  {
+    q: 'When was the Pronorm 2027 collection presented?',
+    a: 'At KM Küchenmeile from 19 to 25 September 2026, in the Pronorm exhibition centre in Vlotho, Germany, under the motto "feels like you".',
+  },
+  {
+    q: 'What colours define the Pronorm 2027 collection?',
+    a: 'Natural tones lead: wool white natural, caramel beige ultra matt, desert beige, ash light, and carbon grey ultra matt. Richer accents come from buffalo ruby, indigo blue natural, eucalyptus green natural, and soft teak.',
+  },
+  {
+    q: 'Does the 2027 collection work with Y-line, X-line, and Proline128?',
+    a: 'Yes. Pronorm builds its product lines on one platform with a 128 mm grid, so handleless and handled fronts, colours, and equipment can be combined in one kitchen. The 2027 collection offers more than 260 front variants.',
+  },
+  {
+    q: 'Can I see the Pronorm 2027 collection in the United States?',
+    a: 'Pronorm kitchens are sold in the US through authorized dealers. Ask your dealer which 2027 fronts and fittings are on display or available as samples, or request a consultation at pronormusa.com.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    mainEntityOfPage: url,
+    image: `https://pronormusa.com${G}blue--blue-country-style-kitchen-3.webp`,
+    author: { '@type': 'Organization', name: 'Pronorm USA', url: 'https://pronormusa.com/' },
+    publisher: { '@id': 'https://pronormusa.com/#organization' },
+    datePublished: PUBLISHED,
+    dateModified: PUBLISHED,
+    about: [{ '@type': 'Brand', name: 'Pronorm' }],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://pronormusa.com/' },
+      { '@type': 'ListItem', position: 2, name: '2027 Collection', item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} schema={schema} ogType="article">
+  <section class="c27-hero">
+    <img src={`${G}blue--blue-country-style-kitchen-3.webp`} alt="Pronorm 2027 kitchen with framed fronts in indigo blue natural and an island" />
+    <div class="c27-hero-overlay"></div>
+    <div class="c27-hero-text container">
+      <span class="overline">feels like you</span>
+      <h1>The Pronorm 2027 Collection</h1>
+      <p>Calmer colour, more texture, softer lines, and three new storage ideas.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-narrow">
+      <p class="c27-lead">
+        <strong>The Pronorm 2027 collection adds new fronts in calm beige and grey tones, textured surfaces, rounded end panels, a glass-framed display door, and three new storage solutions.</strong>
+        Pronorm presented it at KM Küchenmeile in Vlotho in September 2026 under the motto "feels like you". The idea behind it is that a kitchen should be planned around the people who use it, and that kitchen, living space, dressing room, and utility room belong together.
+      </p>
+
+      <h2>The 2027 collection at a glance</h2>
+      <dl class="c27-facts">
+        {glance.map((g) => (
+          <div><dt>{g.label}</dt><dd>{g.value}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section bg-ivory">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-2xl);">
+        <span class="overline">Colour and surface</span>
+        <h2 style="margin-top: 0.5rem;">Natural tones, with texture</h2>
+      </div>
+      <div class="c27-cards">
+        {palette.map((p) => (
+          <div class="c27-card reveal">
+            <h3>{p.head}</h3>
+            <p>{p.body}</p>
+          </div>
+        ))}
+      </div>
+      <p class="c27-note">Eight new worktop decors and colour-matched handles in wool white, pebble grey, and quartz grey round out the range. See every front and colour on <a href="/product-lines/surfaces">Surfaces &amp; Materials</a>.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-2xl);">
+        <span class="overline">Form</span>
+        <h2 style="margin-top: 0.5rem;">Softer lines</h2>
+      </div>
+      <div class="c27-pair">
+        {forms.map((f) => (
+          <div class="c27-feature reveal">
+            <img src={f.img} alt={f.alt} loading="lazy" />
+            <h3>{f.head}</h3>
+            <p>{f.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-ivory">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-2xl);">
+        <span class="overline">Function</span>
+        <h2 style="margin-top: 0.5rem;">Three new storage ideas</h2>
+      </div>
+      <div class="c27-trio">
+        {functions.map((f) => (
+          <div class="c27-feature reveal">
+            <img src={f.img} alt={f.alt} loading="lazy" />
+            <h3>{f.head}</h3>
+            <p>{f.body}</p>
+          </div>
+        ))}
+      </div>
+      <p class="c27-note">More on drawers, fittings, and lighting under <a href="/product-lines/equipment">Equipment</a>.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-2xl);">
+        <span class="overline">The kitchens</span>
+        <h2 style="margin-top: 0.5rem;">Nine rooms from the 2027 collection</h2>
+        <p class="subtitle" style="margin: 1rem auto 0; max-width: 58ch;">Seven kitchens, a home bar, and a prep kitchen with laundry room. Each has its own page with fronts, materials, and detail photos.</p>
+      </div>
+      <div class="c27-kitchens">
+        {kitchens.map((k) => (
+          <a href={`/gallery/${k.slug}`} class="c27-kitchen reveal">
+            <img src={k.image} alt={k.title} loading="lazy" />
+            <span class="overline">{k.collection}</span>
+            <h3>{k.title}</h3>
+            <p>{k.materials}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-ivory">
+    <div class="container-narrow">
+      <h2>One platform, four product lines</h2>
+      <p>Pronorm builds its product lines, from classic to handleless, on one cabinet platform with a 128 mm grid. They share the same construction and quality, and fronts, colours, and equipment can be combined across them, handleless next to handled. Variable plinth heights set the working height to the person. The 2027 collection offers more than 260 front variants.</p>
+      <p style="margin-top: 1rem;">Read more about <a href="/product-lines/y-line">Y-line</a>, <a href="/product-lines/x-line">X-line</a>, and <a href="/product-lines/proline128">Proline128</a>.</p>
+
+      <h2>Pronorm 2027 collection: common questions</h2>
+      <div class="c27-faqs">
+        {faqs.map((f) => (
+          <div class="c27-faq">
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="c27-cta">
+        <a class="btn btn-primary" href="/find-a-dealer">See it at a Pronorm dealer</a>
+        <a class="btn btn-outline" href="/downloads">2027 brochures</a>
+      </div>
+      <p class="c27-meta">By Pronorm USA · Published <time datetime={PUBLISHED}>December 1, 2026</time> · Source: Pronorm's KM Küchenmeile 2026 press release and "feels like you" journal.</p>
+    </div>
+  </section>
+
+  <ConsultationCTA />
+</BaseLayout>
+
+<style>
+  .c27-hero { position: relative; height: 70vh; min-height: 420px; max-height: 720px; overflow: hidden; margin-top: -72px; }
+  .c27-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .c27-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(26, 26, 26, 0.75) 0%, rgba(26, 26, 26, 0.15) 60%, rgba(26, 26, 26, 0.25) 100%); }
+  .c27-hero-text { position: absolute; left: 0; right: 0; bottom: var(--space-3xl); color: var(--color-white); }
+  .c27-hero-text .overline { color: var(--color-white); opacity: 0.85; }
+  .c27-hero-text h1 { margin-top: 0.5rem; color: var(--color-white); font-size: clamp(2.4rem, 6vw, 4.5rem); }
+  .c27-hero-text p { margin-top: 0.75rem; max-width: 46ch; font-size: 1.1rem; color: var(--color-white); opacity: 0.92; }
+
+  .c27-lead { font-size: 1.1rem; line-height: 1.75; color: var(--color-charcoal); }
+  .container-narrow h2 { margin-top: 2.75rem; margin-bottom: 1rem; font-size: 1.7rem; }
+  .container-narrow p { line-height: 1.8; }
+  .container-narrow a:not(.btn), .c27-note a { text-decoration: underline; text-underline-offset: 3px; }
+
+  .c27-facts { margin: 0; border-top: var(--border-light); }
+  .c27-facts > div { display: grid; grid-template-columns: minmax(7rem, 22%) 1fr; gap: 1rem; padding: 0.9rem 0; border-bottom: var(--border-light); }
+  .c27-facts dt { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-charcoal); }
+  .c27-facts dd { margin: 0; color: var(--color-graphite); line-height: 1.6; }
+
+  .c27-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xl); }
+  .c27-card { padding: 1.5rem; background: var(--color-white); border-top: 3px solid var(--color-copper); }
+  .c27-card h3 { margin: 0; font-size: 1.15rem; }
+  .c27-card p { margin-top: 0.5rem; font-size: 0.92rem; line-height: 1.65; color: var(--color-graphite); }
+  .c27-note { margin: var(--space-xl) auto 0; max-width: 70ch; text-align: center; color: var(--color-graphite); line-height: 1.7; }
+
+  .c27-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2xl); max-width: 960px; margin: 0 auto; }
+  .c27-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xl); max-width: 1040px; margin: 0 auto; }
+  .c27-feature img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 4px; }
+  .c27-trio .c27-feature img { aspect-ratio: 4/5; }
+  .c27-feature h3 { margin-top: 1rem; font-size: 1.2rem; }
+  .c27-feature p { margin-top: 0.4rem; font-size: 0.95rem; line-height: 1.65; color: var(--color-graphite); }
+
+  .c27-kitchens { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xl) var(--space-lg); }
+  .c27-kitchen { display: block; text-decoration: none; }
+  .c27-kitchen img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; margin-bottom: 0.9rem; border-radius: 4px; }
+  .c27-kitchen h3 { margin-top: 0.35rem; font-size: clamp(1.1rem, 1.5vw, 1.3rem); }
+  .c27-kitchen p { margin-top: 0.25rem; font-size: 0.88rem; line-height: 1.55; color: var(--color-warm-gray); }
+
+  .c27-faq { padding: 1.25rem 0; border-bottom: var(--border-light); }
+  .c27-faq:last-child { border-bottom: none; }
+  .c27-faq h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+  .c27-faq p { margin: 0; color: var(--color-graphite); }
+
+  .c27-cta { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; }
+  .c27-meta { margin-top: 2rem; padding-top: 1.25rem; border-top: var(--border-light); font-size: 0.82rem; color: var(--color-graphite); }
+
+  @media (max-width: 900px) {
+    .c27-cards, .c27-trio, .c27-kitchens { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .c27-facts > div { grid-template-columns: 1fr; gap: 0.25rem; }
+    .c27-cards, .c27-pair, .c27-trio, .c27-kitchens { grid-template-columns: 1fr; }
+    .c27-hero { height: 60vh; }
+  }
+</style>

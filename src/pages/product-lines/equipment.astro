@@ -143,6 +143,34 @@ const schema = {
     </div>
   </section>
 
+  <!-- New for 2027 -->
+  <section class="section bg-ivory" id="new-2027">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-3xl);">
+        <span class="overline">New for 2027</span>
+        <h2 style="margin-top: 0.5rem;">Three New Storage Ideas</h2>
+        <p class="subtitle" style="margin: 1rem auto 0; max-width: 60ch;">Shown at Pronorm's in-house exhibition in Vlotho in September 2026, alongside the <a href="/collection-2027">2027 collection</a>.</p>
+      </div>
+      <div class="new-2027-grid">
+        <div class="storage-card reveal">
+          <img src="/images/gallery/2027/blue--country-style-kitchen-pantry-cabinet.webp" alt="Open Pronorm pantry cabinet with shelves and a pull-out worktop" loading="lazy" style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;" />
+          <h4>Pantry Cabinet</h4>
+          <p>Groceries, utensils, and small appliances each get a set place behind one pair of doors. An integrated pull-out shelf adds worktop when you need it and slides away afterwards.</p>
+        </div>
+        <div class="storage-card reveal">
+          <img src="/images/gallery/2027/blue--kitchen-swing-out-shelf.webp" alt="Pronorm swing-out shelf holding a kitchen machine inside an island" loading="lazy" style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;" />
+          <h4>Swing-Out Shelf</h4>
+          <p>A shelf that swings out of the base cabinet, so what is stored deep inside an island comes to you.</p>
+        </div>
+        <div class="storage-card reveal">
+          <img src="/images/gallery/2027/gray--kitchen-quooker-cabinet.webp" alt="Pronorm cabinet solution for a Quooker boiling-water tap in the sink base" loading="lazy" style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;" />
+          <h4>Quooker Cabinet</h4>
+          <p>A cabinet solution for the Quooker boiling-water tap, planned into the sink base so the technology stays out of sight.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Lighting -->
   <section class="section bg-cream" id="lighting">
     <div class="container">
@@ -220,6 +248,7 @@ const schema = {
   .storage-card h4 { margin-top: 0.75rem; font-size: 0.95rem; }
   .storage-card p { font-size: 0.82rem; color: var(--color-graphite); margin-top: 0.25rem; }
 
+  .new-2027-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xl); max-width: 960px; margin: 0 auto; }
   .utility-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-lg); }
   .utility-card h4 { margin-top: 0.5rem; font-size: 0.88rem; text-align: center; }
 
@@ -231,6 +260,7 @@ const schema = {
   }
 
   @media (max-width: 768px) {
+    .new-2027-grid { grid-template-columns: 1fr; }
     .content-split { grid-template-columns: 1fr; }
     .content-split.reverse .content-text { order: 1; }
     .content-split.reverse .content-image { order: 2; }

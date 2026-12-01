@@ -1,0 +1,133 @@
+---
+/*
+  Source: pronorm.de "The effect of light" (October 2026). Rewritten for US
+  readers. Pronorm-specific statements must stay with the source; the
+  colour-temperature ranges are general lighting conventions.
+*/
+import ArticleLayout from '@/layouts/ArticleLayout.astro';
+
+const slug = 'kitchen-lighting-guide';
+const IMG = `/images/magazine/${slug}/`;
+
+const faqs = [
+  {
+    q: 'When should kitchen lighting be planned?',
+    a: 'At the start, together with the kitchen layout. Electrical connections, light sources, and switches need to be fixed before cabinets are ordered and walls are closed, and that matters most for lighting built into the cabinetry.',
+  },
+  {
+    q: 'What are the three types of kitchen lighting?',
+    a: 'Ambient lighting from ceiling fixtures or recessed lights for even brightness across the room. Task lighting under wall cabinets or built into the cabinetry for the countertop, cooktop, and sink. Accent lighting in shelves, display cabinets, and handle profiles for depth and atmosphere.',
+  },
+  {
+    q: 'What colour temperature is best for a kitchen?',
+    a: 'Warm white light, roughly 2700 to 3000 K, feels inviting and suits accent and evening lighting. Neutral white, roughly 3500 to 4000 K, is better over work areas. Dimmable lights on separate controls let one kitchen do both.',
+  },
+  {
+    q: 'What is an illuminated handle profile?',
+    a: 'On handleless kitchens such as Pronorm Y-line and X-line, the lighting is built directly into the handle profile. It traces the horizontal and vertical lines of the kitchen and gives a soft glow in the evening.',
+  },
+  {
+    q: 'Can lighting be built into Pronorm cabinets?',
+    a: 'Yes. Pronorm integrates lighting into wall cabinets, wall shelves, shelving units, display cabinets, niches, and the handle profiles of Y-line and X-line. It is specified with the kitchen and planned by your dealer.',
+  },
+];
+
+const related = [
+  { href: '/magazine/kitchen-ergonomics-guide', image: '/images/magazine/kitchen-ergonomics-guide/01-ergonomics-wide.webp', category: 'Guide', title: 'Kitchen Ergonomics: Planning a Kitchen That Fits You' },
+  { href: '/magazine/handleless-kitchen-design', image: '/images/hero/hero-boho-handleless-bright.webp', category: 'Trends', title: "The Homeowner's Guide to Handleless Kitchen Design" },
+  { href: '/magazine/best-of-design-award-old-rose-kitchen', image: '/images/magazine/best-of-design-award-old-rose-kitchen/01-kitchen-evening-wide.webp', category: 'Design', title: 'The Old Rose Kitchen That Won a Best of Design Award' },
+];
+---
+
+<ArticleLayout
+  slug={slug}
+  title="Kitchen Lighting: Planning Light That Works and Feels Right"
+  description="How to plan kitchen lighting: the three layers every kitchen needs, where to put task light, colour temperature, illuminated handle profiles, and why lighting belongs in the first plan."
+  category="Guide"
+  readTime="6 min"
+  date="2026-12-01"
+  subtitle="The three layers every kitchen needs, where each one goes, and why lighting belongs in the first drawing, not the last."
+  hero={{ src: `${IMG}01-lighting-wide.webp`, alt: 'Open-plan Pronorm kitchen in walnut with integrated lighting in shelves and cabinets' }}
+  faqs={faqs}
+  faqHeading="Kitchen lighting: common questions"
+  cta={{ heading: 'Plan the light with the kitchen', text: 'An authorized Pronorm dealer plans cabinet lighting, switches, and connections as part of the kitchen design.', href: '/request-consultation', label: 'Request a Consultation' }}
+  related={related}
+>
+  <p class="lead">Light decides how a kitchen feels at seven in the morning and at nine at night. It shows you what you are chopping, brings out the grain in a wood front, and turns a workspace into a room you want to sit in.</p>
+
+  <p>In an open-plan home the kitchen is on view all day, so its lighting is part of the living room too. That is why lighting should be planned with the kitchen, from the first layout.</p>
+
+  <h2>Plan the light with the layout</h2>
+  <p>Start with how you use the room. Where do you prep, cook, and wash up? Where do you want the room to feel relaxed? The answers decide where light is needed and what kind.</p>
+
+  <p>Planning early matters for a practical reason. Lighting built into cabinets needs power and switching in the right place. Those decisions are easy on paper and expensive after the cabinets are in.</p>
+
+  <h2>The three layers of kitchen lighting</h2>
+  <p>A kitchen that works at every hour combines three kinds of light.</p>
+
+  <div class="article-table-wrap">
+    <table class="article-table">
+      <thead>
+        <tr><th scope="col">Layer</th><th scope="col">What it does</th><th scope="col">Where it goes</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Ambient</th><td>Even brightness across the room, so you can move around safely</td><td>Ceiling fixtures and recessed lights</td></tr>
+        <tr><th scope="row">Task</th><td>Clear, shadow-free light where you work</td><td>Under wall cabinets and built into cabinetry, over the countertop, cooktop, and sink</td></tr>
+        <tr><th scope="row">Accent</th><td>Depth, highlights, and atmosphere</td><td>Wall shelves, display cabinets, shelving units, niches, and handle profiles</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Task light: see what you are doing</h2>
+  <p>Good task lighting puts even light across the countertop, the cooktop, and the sink. The usual mistake is a single ceiling light behind the cook, which throws a shadow exactly where the knife is. Light that comes from under the wall cabinets, or from the cabinetry itself, lands in front of you.</p>
+
+  <figure class="article-figure">
+    <img src={`${IMG}05-drawer-lighting.webp`} alt="Open drawers with interior lighting showing plates and cutlery" loading="lazy" />
+    <figcaption>Lighting inside the drawers makes the contents easy to see.</figcaption>
+  </figure>
+
+  <h2>Accent light: give the room depth</h2>
+  <p>Illuminated wall shelves, shelving units, and display cabinets add depth and draw the eye to chosen spots. They also make light part of the architecture. It underlines clean lines, helps you read the room, and lets a surface look different as the light changes through the day.</p>
+
+  <div class="article-figures">
+    <figure class="article-figure">
+      <img src={`${IMG}03-illuminated-shelf.webp`} alt="Illuminated shelf holding bowls and plates" loading="lazy" />
+      <figcaption>An illuminated shelf.</figcaption>
+    </figure>
+    <figure class="article-figure">
+      <img src={`${IMG}04-illuminated-shelving.webp`} alt="Open shelving unit with lighting set into dark wood cabinets" loading="lazy" />
+      <figcaption>Lit open shelving set into a tall cabinet run.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Illuminated handle profiles</h2>
+  <p>Handleless kitchens offer a lighting option that others do not. On Pronorm's <a href="/product-lines/y-line">Y-line</a> and <a href="/product-lines/x-line">X-line</a>, the light sits directly in the handle profile. It traces the horizontal and vertical lines of the kitchen.</p>
+
+  <p>The effect is subtle and precise. It picks out the material of the fronts, and in an open-plan space it softens the step from kitchen to living area.</p>
+
+  <figure class="article-figure">
+    <img src={`${IMG}02-illuminated-handle-profile.webp`} alt="Illuminated handle profile running along the edges of wood-fronted cabinets" loading="lazy" style="aspect-ratio: 4/3; object-fit: cover;" />
+    <figcaption>Light built into the handle profile.</figcaption>
+  </figure>
+
+  <h2>One kitchen, several moods</h2>
+  <p>Bright and functional in the morning, warm and low in the evening. You get both from the same kitchen when the layers are on separate controls and can be dimmed.</p>
+
+  <p>Colour temperature does the rest. Warm white light, roughly 2700 to 3000 K, feels inviting. Neutral white, roughly 3500 to 4000 K, is better where you work. A common setup is neutral task light over the counters and warm accent light in the shelves and display cabinets.</p>
+
+  <h2>A short planning checklist</h2>
+  <ul>
+    <li>Mark where you prep, cook, and wash up, and put task light over each.</li>
+    <li>Decide which shelves, display cabinets, or niches should be lit.</li>
+    <li>Put ambient, task, and accent light on separate controls, with dimming.</li>
+    <li>Choose colour temperatures for work areas and for evening light.</li>
+    <li>Fix connections and switch positions before the cabinets are ordered.</li>
+  </ul>
+
+  <figure class="article-figure">
+    <img src={`${IMG}06-living-furniture-lighting.webp`} alt="Living room furniture with integrated lighting, built on the same cabinet platform as the kitchen" loading="lazy" />
+    <figcaption>The same integrated lighting in living room furniture.</figcaption>
+  </figure>
+
+  <p>Light also carries beyond the kitchen. The same integrated lighting works in a sideboard, a shelving wall, or a dressing room built on the same cabinet platform, so the rooms read as one home. See <a href="/product-lines/living">Living</a> and <a href="/product-lines/equipment#lighting">Equipment</a> for the options.</p>
+</ArticleLayout>

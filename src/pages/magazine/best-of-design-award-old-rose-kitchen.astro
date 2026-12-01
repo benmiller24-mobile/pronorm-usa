@@ -1,0 +1,114 @@
+---
+/*
+  Source: pronorm.de award announcement (June 2026) and the kitchen's
+  portfolio page. Rewritten for US readers; facts must stay with the source.
+*/
+import ArticleLayout from '@/layouts/ArticleLayout.astro';
+
+const slug = 'best-of-design-award-old-rose-kitchen';
+const IMG = `/images/magazine/${slug}/`;
+
+const faqs = [
+  {
+    q: 'Which Pronorm kitchen won the SCHÖNER WOHNEN Best of Design Award?',
+    a: 'A handleless Pronorm kitchen in matt lacquer old rose, with oak espresso brown veneer and organic glass in blushgold. It was honoured in the Kitchen category of BEST OF DESIGN 2026.',
+  },
+  {
+    q: 'What is the SCHÖNER WOHNEN Best of Design Award?',
+    a: 'BEST OF DESIGN is a design award from SCHÖNER WOHNEN, the German home and interiors magazine. Pronorm received it in the Kitchen category in 2026.',
+  },
+  {
+    q: 'What colours and materials does the award-winning kitchen use?',
+    a: 'Three: matt lacquer in old rose for the main fronts, real oak veneer in espresso brown for the tall cabinets and back panels, and organic glass in blushgold for the display cabinet.',
+  },
+  {
+    q: 'Can I order this kitchen in the United States?',
+    a: 'Pronorm kitchens are made to order in Vlotho, Germany, and sold in the US through authorized dealers. Ask a dealer to plan a kitchen in these fronts, or request a consultation at pronormusa.com.',
+  },
+];
+
+const related = [
+  { href: '/magazine/handleless-kitchen-design', image: '/images/hero/hero-boho-handleless-bright.webp', category: 'Trends', title: "The Homeowner's Guide to Handleless Kitchen Design" },
+  { href: '/magazine/kitchen-lighting-guide', image: '/images/magazine/kitchen-lighting-guide/01-lighting-wide.webp', category: 'Guide', title: 'Kitchen Lighting: Planning Light That Works and Feels Right' },
+  { href: '/magazine/kitchen-ergonomics-guide', image: '/images/magazine/kitchen-ergonomics-guide/01-ergonomics-wide.webp', category: 'Guide', title: 'Kitchen Ergonomics: Planning a Kitchen That Fits You' },
+];
+---
+
+<ArticleLayout
+  slug={slug}
+  title="The Old Rose Kitchen That Won a Best of Design Award"
+  description="A handleless Pronorm kitchen in old rose, espresso oak, and blushgold glass won SCHÖNER WOHNEN's BEST OF DESIGN 2026 award in the Kitchen category. A look at why it works."
+  category="Design"
+  readTime="5 min"
+  date="2026-12-01"
+  subtitle="Matt lacquer in old rose, espresso oak veneer, and blushgold glass: the handleless Pronorm kitchen honoured by SCHÖNER WOHNEN in 2026."
+  hero={{ src: `${IMG}01-kitchen-evening-wide.webp`, alt: 'Handleless Pronorm kitchen in old rose matt lacquer with espresso oak tall cabinets, lit in the evening' }}
+  faqs={faqs}
+  faqHeading="The award-winning kitchen: common questions"
+  cta={{ heading: 'See old rose in person', text: 'Colour reads differently on a screen. An authorized Pronorm dealer can show you the fronts and plan a kitchen around them.', href: '/request-consultation', label: 'Request a Consultation' }}
+  related={related}
+>
+  <p class="lead">Pink is not the obvious colour for a kitchen that wants to be taken seriously. This one was, and a design jury agreed: SCHÖNER WOHNEN, the German home and interiors magazine, gave it a BEST OF DESIGN 2026 award in the Kitchen category.</p>
+
+  <p>The kitchen is a handleless Pronorm design built from three materials. What makes it work is restraint. The colour is soft, the lines are plain, and almost nothing competes for attention.</p>
+
+  <h2>Three materials, one calm room</h2>
+  <ul>
+    <li><strong>Matt lacquer in old rose.</strong> The main fronts have a powdery, understated finish. The colour is present without being loud.</li>
+    <li><strong>Oak veneer in espresso brown.</strong> Real wood on the tall cabinets and back panels adds depth and warmth, and gives the rose something dark to sit against.</li>
+    <li><strong>Organic glass in blushgold.</strong> Used on the display cabinet, it picks up the rose tone in a different material.</li>
+  </ul>
+
+  <figure class="article-figure">
+    <img src={`${IMG}02-kitchen-daylight.webp`} alt="The award-winning Pronorm kitchen in daylight, with an old rose island and attached dining table" loading="lazy" />
+    <figcaption>Old rose fronts against espresso oak, with the island running into a dining table.</figcaption>
+  </figure>
+
+  <h2>Handleless, with large fronts</h2>
+  <p>The kitchen uses the <a href="/product-lines/y-line">Y-line</a> handle profile, so there is no hardware on the fronts. Combined with large-format doors and a taller wall cabinet height, that leaves long, quiet surfaces. It is a look that suits open-plan homes, where the kitchen is always in view from the living area.</p>
+
+  <p>At the centre is a cabinet block with a glass display unit in blushgold. It marks the line between kitchen and living space without closing either one off.</p>
+
+  <div class="article-figures">
+    <figure class="article-figure">
+      <img src={`${IMG}03-display-cabinet-blushgold.webp`} alt="Illuminated glass display cabinet in blushgold organic glass at the end of the tall cabinet run" loading="lazy" />
+      <figcaption>The lit display cabinet in blushgold organic glass.</figcaption>
+    </figure>
+    <figure class="article-figure">
+      <img src={`${IMG}05-handle-profile-illuminated.webp`} alt="Close-up of the illuminated Y-line handle profile on an old rose front" loading="lazy" />
+      <figcaption>The Y-line handle profile, with lighting built in.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Light as part of the design</h2>
+  <p>Lighting is built into the handle profile, the wall shelves, and the display cabinet. In the evening it turns the kitchen from a workspace into part of the living room. Our <a href="/magazine/kitchen-lighting-guide">kitchen lighting guide</a> explains how to plan that from the start.</p>
+
+  <figure class="article-figure">
+    <img src={`${IMG}04-illuminated-shelf.webp`} alt="Illuminated black wall shelf against an espresso oak back panel" loading="lazy" />
+    <figcaption>An illuminated wall shelf on the espresso oak back panel.</figcaption>
+  </figure>
+
+  <h2>Built around how it is used</h2>
+  <p>The quiet look sits on practical planning.</p>
+  <ul>
+    <li><strong>PLUS cabinet height.</strong> A taller base cabinet gives more storage and a higher countertop. It also allows a lower toe kick, which makes the fronts read as one clean block.</li>
+    <li><strong>proTech X pureMaxi drawers in anthracite.</strong> The higher drawer side holds more, and cross dividers keep the contents in order.</li>
+    <li><strong>A planned corner.</strong> A corner carousel brings pots and pans out of the corner cabinet to you.</li>
+  </ul>
+
+  <div class="article-figures">
+    <figure class="article-figure">
+      <img src={`${IMG}06-drawers-protech-x.webp`} alt="Open old rose drawers with anthracite proTech X interiors and cutlery organisation" loading="lazy" />
+      <figcaption>proTech X pureMaxi drawers in anthracite.</figcaption>
+    </figure>
+    <figure class="article-figure">
+      <img src={`${IMG}07-corner-carousel.webp`} alt="Corner carousel swung out of an old rose base cabinet, holding pots and pans" loading="lazy" />
+      <figcaption>The corner carousel, swung out.</figcaption>
+    </figure>
+  </div>
+
+  <h2>What the award says</h2>
+  <p>The award recognises a kitchen that brings colour, material, and function into balance. For a homeowner, the lesson is practical: a strong colour works when everything around it is calm. Pick one colour, pair it with one wood, repeat the tone once in a second material, and keep the lines plain.</p>
+
+  <p>Like every Pronorm kitchen, this one is made to order in Vlotho, Germany. The same fronts, the same handle profile, and the same cabinet heights are available for a kitchen planned around your room.</p>
+</ArticleLayout>

@@ -12,8 +12,14 @@ Run again whenever Pronorm issues a new book:
     python3 scripts/kx-build-knowledge.py --manuals /path/to/folder/with/the/pdfs
 
 The three full manuals are not in the repo (about 480 MB). Download them from
-the portal library (Resources > Catalogs) into one folder first. The brochures
-are read from public/downloads/.
+the portal library (Resources > Catalogs) into one folder first. Put the
+2027-season documents in the same folder under the file names listed in SOURCES
+(they came from Pronorm's partner download area and from Pronorm's emails). The
+older brochures are read from public/downloads/.
+
+One edition per document: when a newer edition arrives, replace its line in
+SOURCES rather than adding a second one, so the expert never holds two editions
+of the same book.
 
 Prices are removed on purpose. The expert never quotes a price: list prices
 change with the catalogue year, and locked quotes come from Pronorm USA.
@@ -41,9 +47,12 @@ SOURCES = [
     ('lv25', 'Living spaces spec book', 2025, 'Living-Catalog-2025.pdf', 'manuals', LIBRARY, ['living']),
     ('rp26', 'Product range Proline128 / Classicline', 2026, 'Product-Range-Pro-Classic-2026-EN.pdf', 'downloads', SITE, ['proline', 'classicline']),
     ('ry26', 'Product range Y-line / X-line', 2026, 'Product-Range-Y-X-2026-EN.pdf', 'downloads', SITE, ['y-line', 'x-line']),
-    ('hc26', 'Handle collection', 2026, 'Handle-Collection-2026-EN.pdf', 'downloads', SITE, []),
-    ('fo25', 'Fronts overview', 2025, 'Fronts-Overview-2025-EN.pdf', 'downloads', SITE, []),
-    ('ld25', 'Loving Detail (interior fittings)', 2025, 'Loving-Detail-2025-EN.pdf', 'downloads', SITE, []),
+    # 2027-season documents. Not on the public site, so they carry no link (None): the page number is still shown.
+    ('new27', 'New products 2027 (Pronorm in-house fair presentation)', 2027, 'New-Products-2027.pdf', 'manuals', None, []),
+    ('fo27', 'Fronts overview', 2027, 'Fronts-Overview-2027.pdf', 'manuals', None, []),
+    ('hc27', 'Handle collection', 2027, 'Handle-Collection-2027.pdf', 'manuals', None, []),
+    ('wt27', 'Worktop decors Y-line / X-line', 2027, 'Worktop-Decors-YX-2027.pdf', 'manuals', None, ['y-line', 'x-line']),
+    ('ld27', 'Loving Detail (interior fittings)', 2027, 'Loving-Detail-2027.pdf', 'manuals', None, []),
     ('care', 'Care and operating instructions', None, 'Care-and-Operating-Instructions.pdf', 'downloads', SITE, []),
 ]
 
@@ -146,7 +155,7 @@ def build_book(manuals_dir):
             for body in chunk_page(cleaned):
                 chunks.append([idx, n, body])
                 kept += 1
-        sources.append({'key': key, 'title': title, 'year': year, 'url': f'{base}/{fname}', 'lines': lines,
+        sources.append({'key': key, 'title': title, 'year': year, 'url': f'{base}/{fname}' if base else None, 'lines': lines,
                         'pages': len(pages), 'chunks': kept})
         print(f'  {key}: {len(pages)} pages -> {kept} passages')
     return sources, chunks

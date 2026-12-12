@@ -7,7 +7,7 @@ interface Answer {
   origin: string; status: 'pending' | 'approved' | 'retired'; admin_note: string | null; updated_at: string;
 }
 interface Settings { expert_email: string; reply_to_email: string; expert_label: string; model: string; dealers_enabled: boolean; daily_limit: number }
-interface Knowledge { built: string; counts: { passages: number; catalog_items: number; special_constructions: number }; sources: { key: string; title: string; year: number | null; pages: number; passages: number; url: string }[] }
+interface Knowledge { built: string; counts: { passages: number; catalog_items: number; special_constructions: number }; sources: { key: string; title: string; year: number | null; pages: number; passages: number; url: string | null }[] }
 
 const ACOLS = 'id, question, answer, product_lines, source_label, confirmed_on, origin, status, admin_note, updated_at';
 const MODEL_NAMES: [string, string][] = [['claude-haiku-5-5', 'Fastest, lowest cost'], ['claude-sonnet-5-5', 'Balanced (recommended)'], ['claude-opus-5-5', 'Most careful, highest cost']];
@@ -270,7 +270,7 @@ export default function ExpertAdmin({ onChanged, onOpenThread }: { onChanged: ()
               {knowledge.counts.passages.toLocaleString()} passages from the spec books and brochures, {knowledge.counts.catalog_items.toLocaleString()} orderable items, {knowledge.counts.special_constructions} special constructions, and {answers.filter((a) => a.status === 'approved').length} confirmed answers. Prices are left out. Built {fmtDate(knowledge.built)}.
             </p>
             <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.86rem', color: C.text, lineHeight: 1.6 }}>
-              {knowledge.sources.map((s) => <li key={s.key}><a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: C.copper }}>{s.title}</a>{s.year ? `, ${s.year} edition` : ''} · {s.pages} pages</li>)}
+              {knowledge.sources.map((s) => <li key={s.key}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: C.copper }}>{s.title}</a> : s.title}{s.year ? `, ${s.year} edition` : ''} · {s.pages} pages</li>)}
             </ul>
           </>
         )}

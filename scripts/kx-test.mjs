@@ -62,6 +62,11 @@ assert.match(book.label, /Proline & Classicline spec book 2025, page 153/);
 assert.match(book.url, /Proline-Classic-Catalog-2025\.pdf#page=153$/);
 assert.match(describeRef('C:proline:U 30-38-30').label, /Order no\. U 30-38-30/);
 assert.equal(describeRef('B:nope:1'), null);
+// 2027-season documents are loaded; they have no public link, so the citation is a label with a page
+const fresh = describeRef('B:new27:3');
+assert.match(fresh.label, /New products 2027 .*page 3/); assert.equal(fresh.url, null); assert.equal(fresh.year, 2027);
+assert.ok(sum.sources.some((x) => x.key === 'fo27' && x.year === 2027) && !sum.sources.some((x) => ['fo25', 'ld25', 'hc26'].includes(x.key)), 'one edition per document');
+assert.ok(searchBook('multifunction tall unit 155 hinges').some((h) => h.ref.startsWith('B:new27:')), 'new 2027 items are findable');
 assert.equal(describeRef('C:proline:FAKE 99-99'), null);
 assert.equal(describeRef('A:123'), null, 'a confirmed-answer ref needs the row it came from');
 assert.equal(describeRef('garbage'), null);

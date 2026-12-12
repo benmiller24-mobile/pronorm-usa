@@ -6,6 +6,10 @@
 [functions]
   node_bundler = "esbuild"
 
+# The Kitchen Expert reads its knowledge files (built by scripts/kx-build-knowledge.py) at run time.
+[functions."kx-ask"]
+  included_files = ["netlify/kx-data/**"]
+
 [[redirects]]
   from = "/.netlify/functions/*"
   to = "/.netlify/functions/:splat"

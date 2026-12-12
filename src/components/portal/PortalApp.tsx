@@ -20,6 +20,7 @@ import Messages from './Messages';
 import ResourceLibrary from './ResourceLibrary';
 import DeskList from './desk/DeskList';
 import DeskJob from './desk/DeskJob';
+import Expert from './expert/Expert';
 
 export default function PortalApp() {
   const [session, setSession] = useState<any>(null);
@@ -277,6 +278,9 @@ export default function PortalApp() {
       const jobParam = searchParams.get('job');
       if (jobParam) return <DeskJob key={jobParam} jobId={jobParam} roomId={searchParams.get('room')} dealer={scopedDealer} isAdmin={isAdmin} onNavigate={navigate} />;
       return <DeskList dealer={scopedDealer} isAdmin={isAdmin} onNavigate={navigate} showNew={searchParams.get('new') === '1'} />;
+    }
+    if (pathOnly === '/dealer-portal/expert' || pathOnly === '/dealer-portal/expert/') {
+      return <Expert dealer={scopedDealer} isAdmin={isAdmin} onNavigate={navigate} roomId={searchParams.get('room')} focusId={searchParams.get('q')} />;
     }
     if (pathOnly === '/dealer-portal/messages') return <Messages dealer={scopedDealer} onNavigate={navigate} isAdmin={isAdmin} />;
     if (pathOnly === '/dealer-portal/resources') return <ResourceLibrary dealer={scopedDealer} onNavigate={navigate} isAdmin={isAdmin} />;

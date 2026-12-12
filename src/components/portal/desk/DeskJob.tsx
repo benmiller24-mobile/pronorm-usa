@@ -419,6 +419,7 @@ function DraftEditor({ b, room, draft, lastSent, dealer, reload }: { b: Bundle; 
 
       <div style={{ marginTop: '1rem' }}>
         <span style={label}>Pre-flight check</span>
+        <p style={{ ...small, marginBottom: '0.3rem' }}>Not sure Pronorm makes it? <a href={`/dealer-portal/expert?room=${room.id}`} target="_blank" rel="noopener" style={{ color: C.copper }}>Ask the Kitchen Expert</a> before you send. It opens in a new tab, so your draft stays here.</p>
         {!findings.length && <p style={{ ...small, color: C.green }}>Clear. Nothing to fix.</p>}
         {findings.map((x: any, i: number) => (
           <div key={i} style={{ display: 'flex', gap: '0.55rem', alignItems: 'flex-start', padding: '0.3rem 0' }}><Pill s={x.level} /><span style={{ fontSize: '0.88rem', lineHeight: 1.45 }}>{x.message}</span></div>

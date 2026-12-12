@@ -22,8 +22,9 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
     setLoading(true);
 
     try {
+      // Autofill and phone keyboards often leave a trailing space on the email.
       const { error: authError } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim(),
         password,
       });
       if (authError) throw authError;
@@ -169,6 +170,10 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
                 <label style={labelStyle}>Email</label>
                 <input
                   type="email"
+                  name="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  autoCapitalize="none"
                   required
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
@@ -231,6 +236,13 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
             <label style={labelStyle}>Email</label>
             <input
               type="email"
+              id="portal-email"
+              name="email"
+              autoComplete="username"
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -243,6 +255,9 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
             <label style={labelStyle}>Password</label>
             <input
               type="password"
+              id="portal-password"
+              name="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}

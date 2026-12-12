@@ -60,6 +60,7 @@ const ESTIMATOR_LINK = { path: '__estimator__', label: 'Estimator', icon: '\u20A
 const DEALER_NAV_ITEMS = [
   { path: '/dealer-portal/dashboard', label: 'Dashboard', icon: '\u25A3' },
   { path: '/dealer-portal/projects', label: 'Projects', icon: '\u2637' },
+  { path: '/dealer-portal/desk', label: 'Design Desk', icon: '\u270E' },
   { path: '/dealer-portal/orders', label: 'Orders', icon: '\u2750' },
   ESTIMATOR_LINK,
   { path: '/dealer-portal/warranty', label: 'Warranty', icon: '\u2696' },
@@ -75,6 +76,7 @@ const DESIGN_ENGINE_NAV_ITEM = { path: '/dealer-portal/design-engine', label: 'D
 const ADMIN_NAV_ITEMS = [
   { path: '/dealer-portal/dashboard', label: 'Admin Dashboard', icon: '\u25A3' },
   { path: '/dealer-portal/projects', label: 'All Projects', icon: '\u2637' },
+  { path: '/dealer-portal/desk', label: 'Design Desk', icon: '\u270E' },
   { path: '/dealer-portal/orders', label: 'All Orders', icon: '\u2750' },
   ESTIMATOR_LINK,
   { path: '/dealer-portal/warranty', label: 'Warranty Claims', icon: '\u2696' },
@@ -87,6 +89,7 @@ const ADMIN_NAV_ITEMS = [
 const DESIGNER_NAV_ITEMS = [
   { path: '/dealer-portal/dashboard', label: 'Dashboard', icon: '\u25A3' },
   { path: '/dealer-portal/projects', label: 'Projects', icon: '\u2637' },
+  { path: '/dealer-portal/desk', label: 'Design Desk', icon: '\u270E' },
   { path: '/dealer-portal/orders', label: 'Orders', icon: '\u2750' },
   ESTIMATOR_LINK,
   { path: '/dealer-portal/warranty', label: 'Warranty', icon: '\u2696' },
@@ -156,7 +159,7 @@ export default function PortalLayout({ dealer, currentPath, onNavigate, onLogout
         <nav style={{ padding: '1rem 0', flex: 1 }}>
           {NAV_ITEMS.map((item: any) => {
             const isExternal = item.external;
-            const isActive = !isExternal && (currentPath === item.path || currentPath.startsWith(item.path + '/'));
+            const isActive = !isExternal && (currentPath === item.path || currentPath.startsWith(item.path + '/') || currentPath.startsWith(item.path + '?'));
             return (
               <button
                 key={item.path}

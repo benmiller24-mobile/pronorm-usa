@@ -18,6 +18,8 @@ import DesignEngine from './design-engine/DesignEngine';
 import EstimatorUsers from './EstimatorUsers';
 import Messages from './Messages';
 import ResourceLibrary from './ResourceLibrary';
+import DeskList from './desk/DeskList';
+import DeskJob from './desk/DeskJob';
 
 export default function PortalApp() {
   const [session, setSession] = useState<any>(null);
@@ -251,7 +253,7 @@ export default function PortalApp() {
             >
               <option value="" disabled>-- Choose a dealer or designer --</option>
               {dealers.filter(d => d.role !== 'admin').map(d => (
-                <option key={d.id} value={d.id}>{d.role === 'designer' ? ((dealers.find(p => p.id === d.parent_dealer_id) || {}).company_name || d.company_name) : d.company_name} \u2014 {d.contact_name} ({d.role})</option>
+                <option key={d.id} value={d.id}>{d.role === 'designer' ? ((dealers.find(p => p.id === d.parent_dealer_id) || {}).company_name || d.company_name) : d.company_name} — {d.contact_name} ({d.role})</option>
               ))}
             </select>
             <button onClick={() => navigate('/dealer-portal/projects')} style={{ padding: '0.5rem 1rem', background: '#666', color: '#fff', border: 'none', borderRadius: '3px', cursor: 'pointer', fontSize: '0.8rem' }}>Cancel</button>
@@ -270,6 +272,11 @@ export default function PortalApp() {
     if (pathOnly === '/dealer-portal/team' || pathOnly === '/dealer-portal/team/') {
       if (isDesigner) return <DealerDashboard dealer={scopedDealer} onNavigate={navigate} isAdmin={isAdmin} isDesigner={isDesigner} />;
       return <TeamManagement dealer={scopedDealer} isAdmin={isAdmin} isDesigner={isDesigner} />;
+    }
+    if (pathOnly === '/dealer-portal/desk' || pathOnly === '/dealer-portal/desk/') {
+      const jobParam = searchParams.get('job');
+      if (jobParam) return <DeskJob key={jobParam} jobId={jobParam} roomId={searchParams.get('room')} dealer={scopedDealer} isAdmin={isAdmin} onNavigate={navigate} />;
+      return <DeskList dealer={scopedDealer} isAdmin={isAdmin} onNavigate={navigate} showNew={searchParams.get('new') === '1'} />;
     }
     if (pathOnly === '/dealer-portal/messages') return <Messages dealer={scopedDealer} onNavigate={navigate} isAdmin={isAdmin} />;
     if (pathOnly === '/dealer-portal/resources') return <ResourceLibrary dealer={scopedDealer} onNavigate={navigate} isAdmin={isAdmin} />;

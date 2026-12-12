@@ -106,3 +106,28 @@ create policy "messages: insert" on public.messages for insert to authenticated
 create policy "messages: mark read" on public.messages for update to authenticated
   using (public.portal_can_access_conversation(conversation_id))
   with check (public.portal_can_access_conversation(conversation_id));
+
+-- ── 4. Older directory tables with policies open to everyone ───────────────
+-- RLS was on, but the policies granted public read on all of them and public
+-- insert/update/delete on several. No current site code uses them.
+do $$
+declare t text; p record;
+begin
+  foreach t in array array['budget_estimates','consultation_requests','contact_submissions','designer_answers',
+                           'designer_questions','listing_claims','listing_page_views','newsletter_subscribers',
+                           'quiz_submissions','referral_accounts','referral_events','remodel_checklists','showroom_spotlights']
+  loop
+    for p in select policyname from pg_policies where schemaname = 'public' and tablename = t loop
+      execute format('drop policy %I on public.%I', p.policyname, t);
+    end loop;
+    execute format('alter table public.%I enable row level security', t);
+    execute format('create policy %I on public.%I for select to authenticated using ((select public.is_admin()))', t || ': admin read', t);
+  end loop;
+end $$;
+
+-- Blog posts: published posts stay publicly readable; only the service role writes.
+drop policy if exists "Service role full access to blog" on public.blog_posts;
+drop policy if exists "blog_posts: admin read" on public.blog_posts;
+create policy "blog_posts: admin read" on public.blog_posts for select to authenticated using ((select public.is_admin()));
+
+-- kitchen_showrooms is unchanged: public read, service-role-only writes.

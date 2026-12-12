@@ -47,8 +47,14 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'netlify', 'kx-data')
-LIBRARY = 'https://zsbzyazabqtjamhzqqxn.supabase.co/storage/v1/object/public/dealer-resources/resources'
 PRIVATE_LIBRARY = 'storage://library-private/spec-books'  # see src/lib/private-files.ts
+# The 2026 spec books keep their original file names in the working folder; in the portal's private
+# library they are stored under these names.
+LIBRARY_NAMES = {
+    'Proline-Classic-Catalog-2025.pdf': 'Proline-Classic-Spec-Book-2026.pdf',
+    'Y-line-X-line-Catalog-2025.pdf': 'Y-line-X-line-Spec-Book-2026.pdf',
+    'Living-Catalog-2025.pdf': 'Living-Spec-Book-2026.pdf',
+}
 SITE = 'https://pronormusa.com/downloads'
 
 # key, title shown to dealers, sales year, file name, where the file lives, public link, product lines, family
@@ -56,14 +62,14 @@ SITE = 'https://pronormusa.com/downloads'
 # printed 09/2025 are "Sales manual 2026" (valid for orders to 31 Dec 2026); the 09/2026 print
 # is "Sales manual 2027" (valid from 1 Jan 2027).
 SOURCES = [
-    # 2027 spec books: in the portal's private library (they hold list prices), opened through a signed link.
+    # Spec books: in the portal's private library (they hold list prices), opened through a signed link.
     ('pc27', 'Proline & Classicline spec book', 2027, 'Proline-Classic-Spec-Book-2027.pdf', 'manuals', PRIVATE_LIBRARY, ['proline', 'classicline'], 'pc'),
     ('yx27', 'Y-line & X-line spec book', 2027, 'Y-line-X-line-Spec-Book-2027.pdf', 'manuals', PRIVATE_LIBRARY, ['y-line', 'x-line'], 'yx'),
     ('lv27', 'Living spaces spec book', 2027, 'Living-Spec-Book-2027.pdf', 'manuals', PRIVATE_LIBRARY, ['living'], 'lv'),
     # 2026 spec books: in force for orders entered up to 31 Dec 2026.
-    ('pc25', 'Proline & Classicline spec book', 2026, 'Proline-Classic-Catalog-2025.pdf', 'manuals', LIBRARY, ['proline', 'classicline'], 'pc'),
-    ('yx25', 'Y-line & X-line spec book', 2026, 'Y-line-X-line-Catalog-2025.pdf', 'manuals', LIBRARY, ['y-line', 'x-line'], 'yx'),
-    ('lv25', 'Living spaces spec book', 2026, 'Living-Catalog-2025.pdf', 'manuals', LIBRARY, ['living'], 'lv'),
+    ('pc25', 'Proline & Classicline spec book', 2026, 'Proline-Classic-Catalog-2025.pdf', 'manuals', PRIVATE_LIBRARY, ['proline', 'classicline'], 'pc'),
+    ('yx25', 'Y-line & X-line spec book', 2026, 'Y-line-X-line-Catalog-2025.pdf', 'manuals', PRIVATE_LIBRARY, ['y-line', 'x-line'], 'yx'),
+    ('lv25', 'Living spaces spec book', 2026, 'Living-Catalog-2025.pdf', 'manuals', PRIVATE_LIBRARY, ['living'], 'lv'),
     ('rp26', 'Product range Proline128 / Classicline', 2026, 'Product-Range-Pro-Classic-2026-EN.pdf', 'downloads', SITE, ['proline', 'classicline'], None),
     ('ry26', 'Product range Y-line / X-line', 2026, 'Product-Range-Y-X-2026-EN.pdf', 'downloads', SITE, ['y-line', 'x-line'], None),
     # 2027-season documents.
@@ -282,7 +288,7 @@ def build_book(manuals_dir):
             for body in chunk_page(cleaned):
                 chunks.append([idx, n, body])
                 kept += 1
-        sources.append({'key': key, 'title': title, 'year': year, 'url': f'{base}/{fname}' if base else None, 'lines': lines,
+        sources.append({'key': key, 'title': title, 'year': year, 'url': f'{base}/{LIBRARY_NAMES.get(fname, fname)}' if base else None, 'lines': lines,
                         'family': family, 'pages': len(pages), 'chunks': kept})
         print(f'  {key}: {len(pages)} pages -> {kept} passages')
     return sources, chunks, raw

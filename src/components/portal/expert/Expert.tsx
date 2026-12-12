@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import FileLink from '../FileLink';
 import type { Dealer } from '../../../lib/types';
 import { db, C, card, h1, h2, input, label, small, Btn, fmtDate, fmtDateTime } from '../desk/deskUi';
 import ExpertAdmin from './ExpertAdmin';
@@ -72,7 +73,7 @@ export function Sources({ items }: { items: Citation[] }) {
       <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {items.map((c) => (
           <li key={c.ref} style={{ fontSize: '0.82rem', lineHeight: 1.5, color: C.text, overflowWrap: 'anywhere' }}>
-            {c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer" style={{ color: C.copper }}>{c.label}</a> : c.label}
+            {c.url ? <FileLink url={c.url} style={{ color: C.copper }}>{c.label}</FileLink> : c.label}
             {c.pending && <em style={{ color: C.amber }}> (awaiting your approval; dealers do not see this one)</em>}
           </li>
         ))}

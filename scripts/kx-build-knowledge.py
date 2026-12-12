@@ -48,6 +48,7 @@ from datetime import date
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'netlify', 'kx-data')
 LIBRARY = 'https://zsbzyazabqtjamhzqqxn.supabase.co/storage/v1/object/public/dealer-resources/resources'
+PRIVATE_LIBRARY = 'storage://library-private/spec-books'  # see src/lib/private-files.ts
 SITE = 'https://pronormusa.com/downloads'
 
 # key, title shown to dealers, sales year, file name, where the file lives, public link, product lines, family
@@ -55,10 +56,10 @@ SITE = 'https://pronormusa.com/downloads'
 # printed 09/2025 are "Sales manual 2026" (valid for orders to 31 Dec 2026); the 09/2026 print
 # is "Sales manual 2027" (valid from 1 Jan 2027).
 SOURCES = [
-    # 2027 spec books. Not in the portal library yet, so they carry no link (None): the page number is still shown.
-    ('pc27', 'Proline & Classicline spec book', 2027, 'Proline-Classic-Spec-Book-2027.pdf', 'manuals', None, ['proline', 'classicline'], 'pc'),
-    ('yx27', 'Y-line & X-line spec book', 2027, 'Y-line-X-line-Spec-Book-2027.pdf', 'manuals', None, ['y-line', 'x-line'], 'yx'),
-    ('lv27', 'Living spaces spec book', 2027, 'Living-Spec-Book-2027.pdf', 'manuals', None, ['living'], 'lv'),
+    # 2027 spec books: in the portal's private library (they hold list prices), opened through a signed link.
+    ('pc27', 'Proline & Classicline spec book', 2027, 'Proline-Classic-Spec-Book-2027.pdf', 'manuals', PRIVATE_LIBRARY, ['proline', 'classicline'], 'pc'),
+    ('yx27', 'Y-line & X-line spec book', 2027, 'Y-line-X-line-Spec-Book-2027.pdf', 'manuals', PRIVATE_LIBRARY, ['y-line', 'x-line'], 'yx'),
+    ('lv27', 'Living spaces spec book', 2027, 'Living-Spec-Book-2027.pdf', 'manuals', PRIVATE_LIBRARY, ['living'], 'lv'),
     # 2026 spec books: in force for orders entered up to 31 Dec 2026.
     ('pc25', 'Proline & Classicline spec book', 2026, 'Proline-Classic-Catalog-2025.pdf', 'manuals', LIBRARY, ['proline', 'classicline'], 'pc'),
     ('yx25', 'Y-line & X-line spec book', 2026, 'Y-line-X-line-Catalog-2025.pdf', 'manuals', LIBRARY, ['y-line', 'x-line'], 'yx'),

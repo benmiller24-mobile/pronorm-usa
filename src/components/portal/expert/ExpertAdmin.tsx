@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import FileLink from '../FileLink';
 import { db, C, card, h2, input, label, small, Btn, Field, fmtDate } from '../desk/deskUi';
 import { AnswerText, Sources, Tag, callExpert, LINES, QCOLS, type Question } from './Expert';
 
@@ -271,7 +272,7 @@ export default function ExpertAdmin({ onChanged, onOpenThread }: { onChanged: ()
               {knowledge.counts.passages.toLocaleString()} passages from the spec books and brochures, {knowledge.counts.catalog_items.toLocaleString()} orderable items, {knowledge.counts.special_constructions} special constructions, and {answers.filter((a) => a.status === 'approved').length} confirmed answers. Prices are left out. Built {fmtDate(knowledge.built)}.
             </p>
             <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.86rem', color: C.text, lineHeight: 1.6 }}>
-              {knowledge.sources.map((s) => <li key={s.key}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: C.copper }}>{s.title}</a> : s.title}{s.year ? `, ${s.year} edition` : ''} · {s.pages} pages{s.retired ? ' · no longer used (a newer edition is in force)' : s.applies_to ? ` · ${s.applies_to}` : ''}</li>)}
+              {knowledge.sources.map((s) => <li key={s.key}>{s.url ? <FileLink url={s.url} style={{ color: C.copper }}>{s.title}</FileLink> : s.title}{s.year ? `, ${s.year} edition` : ''} · {s.pages} pages{s.retired ? ' · no longer used (a newer edition is in force)' : s.applies_to ? ` · ${s.applies_to}` : ''}</li>)}
             </ul>
             {knowledge.item_list?.checked_against && knowledge.item_list.changes && (() => {
               const t = Object.values(knowledge.item_list!.changes!).reduce((a, c) => ({ kept: a.kept + c.kept, gone: a.gone + c.gone, added: a.added + c.new }), { kept: 0, gone: 0, added: 0 });

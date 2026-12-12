@@ -58,13 +58,19 @@ if (show) console.log('\ny-line tall widths (cm):', tallY[0].widths_cm, '\n90 cm
 
 // citations: real refs resolve to a label and a deep link; made-up refs do not
 const book = describeRef('B:pc25:153');
-assert.match(book.label, /Proline & Classicline sales manual 2025, page 153/);
+assert.match(book.label, /Proline & Classicline spec book 2025, page 153/);
 assert.match(book.url, /Proline-Classic-Catalog-2025\.pdf#page=153$/);
 assert.match(describeRef('C:proline:U 30-38-30').label, /Order no\. U 30-38-30/);
 assert.equal(describeRef('B:nope:1'), null);
 assert.equal(describeRef('C:proline:FAKE 99-99'), null);
 assert.equal(describeRef('A:123'), null, 'a confirmed-answer ref needs the row it came from');
 assert.equal(describeRef('garbage'), null);
+
+// the spec book is the primary source: searched first, listed first, and it wins a conflict
+assert.match(SYSTEM_PROMPT, /spec book is the primary source: search it first/);
+assert.match(SYSTEM_PROMPT, /If a confirmed answer contradicts the spec book, give the book's answer/);
+const mixed = new Map([['A:1', { ref: 'A:1', kind: 'confirmed', label: 'Pronorm export team' }], ['B:pc25:153', book], ['Z:y-line:Tall units', describeRef('Z:y-line:Tall units')]]);
+assert.deepEqual(finalize({ answer: 'Yes.', refs: ['A:1', 'Z:y-line:Tall units', 'B:pc25:153'], grounded: true, needs_expert: false }, mixed).citations.map((c) => c.kind), ['book', 'sizes', 'confirmed']);
 
 // finalize: sources the model names but no tool returned are dropped; a "fact" with no source is not confirmed
 const seen = new Map([['B:pc25:153', book]]);

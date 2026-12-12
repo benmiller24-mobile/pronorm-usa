@@ -132,7 +132,7 @@ function Settings({ settings, onSaved }: { settings: any; onSaved: (s: any) => v
     const patch = {
       kf_email: f.kf_email.trim(), kf_cc: f.kf_cc.trim(), alert_emails: f.alert_emails.trim(), price_jump_pct: Number(f.price_jump_pct) || 5,
       free_revisions_per_package: Math.max(0, parseInt(f.free_revisions_per_package, 10) || 0), default_catalogue_year: parseInt(f.default_catalogue_year, 10) || 2027,
-      tall_widths_mm: nums(f.tall), base_widths_mm: nums(f.base), wall_widths_mm: nums(f.wall), show_list_to_dealer: !!f.show_list_to_dealer,
+      base_widths_mm: nums(f.base), wall_widths_mm: nums(f.wall), show_list_to_dealer: !!f.show_list_to_dealer,
     };
     const { data, error } = await db.from('dd_settings').update(patch).eq('id', true).select().single();
     setSaving(false);
@@ -147,9 +147,9 @@ function Settings({ settings, onSaved }: { settings: any; onSaved: (s: any) => v
         <Field name="Copy on every brief" hint="Comma-separated. The dealer and requester are always copied."><input style={input} value={f.kf_cc} onChange={set('kf_cc')} /></Field>
         <Field name="Alert a price change over (%)"><input style={input} inputMode="decimal" value={f.price_jump_pct} onChange={set('price_jump_pct')} /></Field>
         <Field name="Revisions included per package"><input style={input} inputMode="numeric" value={f.free_revisions_per_package} onChange={set('free_revisions_per_package')} /></Field>
-        <Field name="Standard tall widths (mm)" hint="From Kitchen Finder's note of Nov 18. Confirm with Rob."><input style={input} value={f.tall} onChange={set('tall')} /></Field>
         <Field name="Default catalogue year"><input style={input} inputMode="numeric" value={f.default_catalogue_year} onChange={set('default_catalogue_year')} /></Field>
       </div>
+      <p style={{ ...small, margin: '0 0 0.6rem' }}>Standard unit widths in the pre-flight check come from the Pronorm spec book, by product line. They update when a new book is loaded.</p>
       <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', margin: '0.25rem 0 0.9rem', fontSize: '0.88rem' }}>
         <input type="checkbox" checked={!!f.show_list_to_dealer} onChange={set('show_list_to_dealer')} /> Show Kitchen Finder's list total to dealers (labelled as list, not their price)
       </label>

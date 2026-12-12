@@ -196,7 +196,7 @@ export default function ExpertAdmin({ onChanged, onOpenThread }: { onChanged: ()
       {wrong.length === 0 ? <div style={card}>{empty}</div> : wrong.map((q) => <QuestionCard key={q.id} q={q} onDone={done} onOpenThread={onOpenThread} />)}
 
       <h2 style={{ ...h2, marginTop: '1.5rem' }}>Answers awaiting your approval ({pending.length})</h2>
-      <p style={{ ...small, marginBottom: '0.6rem' }}>Taken from Pronorm's emails. Dealers do not see any of these until you approve them. When you ask a question yourself, the Expert may use them and marks them.</p>
+      <p style={{ ...small, marginBottom: '0.6rem' }}>Taken from emails. The spec book stays the primary source: these only fill in what it does not cover, and when one disagrees with the book the Expert gives the book's answer and flags the conflict to you. Dealers do not see any of these until you approve them. When you ask a question yourself, the Expert may use them and marks them.</p>
       {pending.length === 0 ? <div style={card}>{empty}</div> : pending.map((a) => (
         <div key={a.id} style={card}>
           {editing === a.id ? <AnswerEditor a={a} onSaved={done} onCancel={() => setEditing(null)} /> : (
@@ -267,7 +267,7 @@ export default function ExpertAdmin({ onChanged, onOpenThread }: { onChanged: ()
         {!knowledge ? <p style={{ ...small, margin: 0 }}>The knowledge files could not be read.</p> : (
           <>
             <p style={{ fontSize: '0.9rem', color: C.text, margin: '0 0 0.5rem' }}>
-              {knowledge.counts.passages.toLocaleString()} passages from the books, {knowledge.counts.catalog_items.toLocaleString()} orderable items, {knowledge.counts.special_constructions} special constructions, and {answers.filter((a) => a.status === 'approved').length} confirmed answers. Prices are left out. Built {fmtDate(knowledge.built)}.
+              {knowledge.counts.passages.toLocaleString()} passages from the spec books and brochures, {knowledge.counts.catalog_items.toLocaleString()} orderable items, {knowledge.counts.special_constructions} special constructions, and {answers.filter((a) => a.status === 'approved').length} confirmed answers. Prices are left out. Built {fmtDate(knowledge.built)}.
             </p>
             <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.86rem', color: C.text, lineHeight: 1.6 }}>
               {knowledge.sources.map((s) => <li key={s.key}><a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: C.copper }}>{s.title}</a>{s.year ? `, ${s.year} edition` : ''} · {s.pages} pages</li>)}

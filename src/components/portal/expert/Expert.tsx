@@ -177,7 +177,7 @@ export default function Expert({ dealer, isAdmin, onNavigate, roomId, focusId }:
     <div style={{ maxWidth: 860 }}>
       <h1 style={h1}>Pronorm European Kitchen Expert</h1>
       <p style={{ ...small, margin: '0.4rem 0 1rem', maxWidth: 640 }}>
-        Answers come from the Pronorm sales manuals and from answers Pronorm has confirmed, with the source shown. It does not quote prices or lead times. When the books do not settle a question, pass it to Pronorm with one tap.
+        Answers come from the Pronorm spec book first, with the page shown. Where the book is silent, it uses answers Pronorm has confirmed. It does not quote prices or lead times. When the book does not settle a question, pass it to Pronorm with one tap.
       </p>
       <div style={{ borderBottom: `1px solid ${C.line}`, marginBottom: '1rem', display: 'flex', flexWrap: 'wrap' }}>
         {tabBtn('ask', 'Ask')}
@@ -279,12 +279,12 @@ function Turn({ q, isAdmin, onChange }: { q: Question; isAdmin: boolean; onChang
         <p style={{ margin: 0, fontSize: '0.95rem', color: C.ink, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{q.question}</p>
       </div>
       <div style={card} aria-live="polite">
-        {q.status === 'working' && <p style={{ ...small, margin: 0 }}>Looking it up in the Pronorm books…</p>}
+        {q.status === 'working' && <p style={{ ...small, margin: 0 }}>Looking it up in the Pronorm spec book…</p>}
         {q.status === 'failed' && <p role="alert" style={{ margin: 0, color: C.red, fontSize: '0.9rem' }}>{q.error || 'The Expert could not answer this. Please ask again.'}</p>}
         {q.status === 'answered' && (
           <>
             <div style={{ marginBottom: '0.5rem', display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-              {q.grounded ? <Tag tone="good">From Pronorm sources</Tag> : q.needs_expert ? <Tag tone="warn">Not confirmed by the books</Tag> : null}
+              {q.grounded ? <Tag tone="good">From Pronorm sources</Tag> : q.needs_expert ? <Tag tone="warn">Not confirmed by the spec book</Tag> : null}
             </div>
             <AnswerText text={q.answer || ''} />
             {!q.grounded && q.needs_expert && (

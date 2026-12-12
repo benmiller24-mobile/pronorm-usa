@@ -1,3 +1,5 @@
+import { STANDARD_WIDTHS_MM, SIZE_SOURCE } from './pronorm-standard-sizes.js';
+
 // Design Desk core rules. Plain JS on purpose: the browser and the Netlify
 // functions both import this file, so the pre-flight check a dealer sees is the
 // same one the server enforces before anything goes to Kitchen Finder.
@@ -64,6 +66,25 @@ export function revisionCost(room, rev, settings) {
   return { billable: true, unit: '1 revision credit', why: `Past the ${free} included revision${free === 1 ? '' : 's'}` };
 }
 
+/** Standard tall-unit widths (mm) from the spec book for the room's product line; all lines when it is not set. */
+export function bookTallWidths(productLine) {
+  const p = String(productLine || '').toLowerCase().replace(/[\s-]+/g, '');
+  let lines = [];
+  if (p.includes('proline')) lines.push('proline');
+  if (p.includes('yline')) lines.push('y-line');
+  if (p.includes('xline')) lines.push('x-line');
+  const known = lines.length > 0;
+  if (!known) lines = ['proline', 'y-line', 'x-line'];
+  const set = new Set();
+  for (const l of lines) for (const cat of ['Tall units', 'Tall shelf units']) for (const w of STANDARD_WIDTHS_MM[l]?.[cat] || []) set.add(w);
+  const names = { proline: 'ProLine', 'y-line': 'Y-Line', 'x-line': 'X-Line' };
+  return {
+    widths: [...set].filter((w) => w >= 250).sort((a, b) => a - b),
+    label: known ? lines.map((l) => names[l]).join(' or ') : 'Pronorm',
+    source: [...new Set(lines.map((l) => SIZE_SOURCE[l]).filter(Boolean))].join('; '),
+  };
+}
+
 const TALL_WORDS = /\b(tall|pantry|pantries|larder|highboard|full[- ]height)\b/i;
 const INCH = /(\d+(?:\.\d+)?)\s*(?:"|”|''|in\b|inch(?:es)?\b)/gi;
 const MM = /(\d{3,4})\s*mm\b/gi;
@@ -108,12 +129,19 @@ export function preflight({ job, room, revision, items, files, settings, lastSen
     });
   }
 
-  const tall = settings?.tall_widths_mm || [];
+  // Standard widths come from the Pronorm spec book (generated file), never from a hand-typed list.
+  const book = bookTallWidths(val('product_line'));
   const texts = [...items.map((it, i) => ({ where: `Change ${i + 1}`, text: it.instruction })), { where: 'Spec notes', text: val('notes') }, { where: 'Summary', text: revision.summary }];
   for (const t of texts) {
-    for (const s of widthFindings(t.text, tall)) {
+    for (const s of widthFindings(t.text, book.widths)) {
       const handleless = val('handle') === 'Handleless channel';
-      add('warning', 'tall_width', `${t.where}: a tall unit ${s.raw} wide (${s.mm} mm) is not a standard Pronorm tall width (${tall.join(', ')} mm).` + (handleless ? ' With a handleless channel the nearest build is two narrower units with a vertical channel between them, or one wider opening on handles or push-to-open.' : ' Expect the nearest standard size, or a priced special.'));
+      const below = [...book.widths].reverse().find((w) => w < s.mm);
+      const above = book.widths.find((w) => w > s.mm);
+      const nearest = [below, above].filter(Boolean).map((w) => `${w} mm (${(w / 25.4).toFixed(2)} in)`).join(' and ');
+      add('warning', 'tall_width', `${t.where}: a tall unit ${s.raw} wide (${s.mm} mm) is not a standard ${book.label} tall width in the Pronorm spec book.`
+        + (nearest ? ` Nearest standard: ${nearest}.` : '')
+        + ` Book widths: ${book.widths.join(', ')} mm (${book.source}). Not every tall unit comes in every width, so check the exact unit with the Kitchen Expert.`
+        + (handleless ? ' With a handleless channel the nearest build is two narrower units with a vertical channel between them, or one wider opening on handles or push-to-open.' : ' Expect the nearest standard size, or a priced special.'));
     }
   }
 

@@ -195,3 +195,7 @@ begin
   new.reply_to_email := lower(btrim(new.reply_to_email));
   return new;
 end $$;
+
+-- Trigger functions are only ever run by their triggers.
+revoke all on function public.kx_answers_before() from public, anon, authenticated;
+revoke all on function public.kx_settings_before() from public, anon, authenticated;

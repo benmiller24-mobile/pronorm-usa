@@ -5,3 +5,5 @@ dist/
 *.log
 .env
 .netlify/
+
+__pycache__/

@@ -143,7 +143,7 @@ def build_items(rows, carry):
                 desc = f"{desc}. {r['note']}" if desc else r['note']
             item = {'s': r['sku'], 'd': re.sub(r'\s+', ' ', desc).strip()[:300], 'w': width_of(r['w']), 'dr': r['dr'],
                     'pt': 'material' if r['pt'] == 'material' else 'price_group', 'p': ordered(r['p']), 'pg': r['pg'],
-                    't': (r.get('sub') or r['title'])[:80],
+                    't': (r.get('sub') or r['title'])[:80], 'r': r.get('rem', ''), 'b': r.get('blk', ''),
                     '_cat': cat, '_h': str(r['h']) if r['h'] and cat in UNIT_CATS else '0', '_y': r['y'], '_book': r['book']}
             old = items.get(key)
             if old:
@@ -202,6 +202,10 @@ def flat(catalog):
                         e['chk'] = r['chk']
                     if r.get('t'):
                         e['t'] = r['t']
+                    if r.get('r'):
+                        e['r'] = r['r']
+                    if r.get('b'):
+                        e['b'] = r['b']
                     out.append(e)
     return out
 

@@ -103,21 +103,25 @@ def clean_sku(text):
 
 
 def page_rules(page):
-    """The y positions of the horizontal rules drawn across the table. Pronorm rules off every block of a price page
+    """The y positions of the rules drawn right across the table. Pronorm rules off every block of a price page
     (one illustration, its description, its order rows, its closing remarks), so a rule tells which block a line of
-    description belongs to."""
-    ys = set()
+    description belongs to. The shorter lines that box a remark beside the order rows ("Not available in: ...")
+    start at the width column and are not block rules."""
+    lines = []
     for d in page.get_drawings():
         for it in d['items']:
             if it[0] == 'l':
                 a, b = it[1], it[2]
-                if abs(a.y - b.y) < 0.6 and abs(a.x - b.x) > 250:
-                    ys.add(round((a.y + b.y) / 2, 1))
+                if abs(a.y - b.y) < 0.6 and abs(a.x - b.x) > 100:
+                    lines.append(((a.y + b.y) / 2, abs(a.x - b.x)))
             elif it[0] in ('re', 'qu'):
                 r = it[1] if it[0] == 're' else it[1].rect
-                if r.height < 1.5 and r.width > 250:
-                    ys.add(round((r.y0 + r.y1) / 2, 1))
-    return sorted(ys)
+                if r.height < 1.5 and r.width > 100:
+                    lines.append(((r.y0 + r.y1) / 2, r.width))
+    if not lines:
+        return []
+    span = max(w for _, w in lines)
+    return sorted({round(y, 1) for y, w in lines if w >= 0.8 * span})
 
 
 def parse_book(pdf, tag):
@@ -160,9 +164,11 @@ def parse_book(pdf, tag):
             # "minimum calculation area = 0.45 m²"): they close that block and say nothing about the next one.
             nonlocal pending
             if pending and iv_groups:
-                for g in iv_groups:
-                    g['desc'].extend(pending)
-                    g['other'].extend(pending)
+                g = iv_groups[-1]  # the rows right above the remark; earlier rows of the block may be other items
+                g['desc'].extend(pending)
+                g['other'].extend(pending)
+                for g in iv_groups:  # kept apart for every row of the block: "Price per m²" covers all its sizes
+                    g['rem'] = list(pending)
                 pending = []
         last_y = None      # last row that belonged to the current block
         prev_order_y = None
@@ -210,7 +216,8 @@ def parse_book(pdf, tag):
                 # a rule ends the block above it: nothing printed under the rule continues that block's description
                 close_block()
                 cur_iv, iv_groups = iv, []
-                group, prev_order_y, last_y = None, None, None
+                # nothing carries over a rule: a block without order rows is a note of its own, not a heading
+                group, prev_order_y, last_y, pending = None, None, None, []
             first_col = cols[0][1] - 4
             wx = width_x if width_x is not None else sku_x - 46
             dx = desc_x if desc_x is not None else wx - 141
@@ -276,7 +283,7 @@ def parse_book(pdf, tag):
             gap = None if prev_order_y is None else y - prev_order_y
             starts = group is None or (desc and (gap is None or gap >= 20 or (gap >= 12.6 and desc[:1].isupper())))
             if starts:
-                group = {'desc': list(pending), 'other': list(pending), 'notes': [], 'open_note': False, 'rows': 0, 'own': 0, 'id': f'{tag}:{pno + 1}:{table}:{round(y)}'}
+                group = {'desc': list(pending), 'other': list(pending), 'notes': [], 'open_note': False, 'rows': 0, 'own': 0, 'id': f'{tag}:{pno + 1}:{table}:{round(y)}', 'blk': f'{tag}:{pno + 1}:{table}:{cur_iv}'}
                 pending = []
                 iv_groups.append(group)
             if desc:
@@ -311,6 +318,8 @@ def parse_book(pdf, tag):
             # a unit shown once with its description beside several widths: the block is shared by its rows
             r['d'] = ', '.join(dict.fromkeys(x for x in g['desc'] if x))
         r['note'] = ' '.join(g['notes'])
+        r['rem'] = ', '.join(g.get('rem', []))[:200]
+        r['blk'] = g['blk']  # the ruled block of the page the row is printed in
         r['gid'] = g['id']
     return out, stats
 

@@ -41,10 +41,13 @@ LIBRARY = 'https://zsbzyazabqtjamhzqqxn.supabase.co/storage/v1/object/public/dea
 SITE = 'https://pronormusa.com/downloads'
 
 # key, title shown to dealers, edition year, file name, where the file lives, public link, product lines
+# `year` is the sales year Pronorm prints on the document, not the print date: the manuals
+# printed 09/2025 are "Sales manual 2026" (valid for orders to 31 Dec 2026); the 09/2026 print
+# is "Sales manual 2027" (valid from 1 Jan 2027).
 SOURCES = [
-    ('pc25', 'Proline & Classicline spec book', 2025, 'Proline-Classic-Catalog-2025.pdf', 'manuals', LIBRARY, ['proline', 'classicline']),
-    ('yx25', 'Y-line & X-line spec book', 2025, 'Y-line-X-line-Catalog-2025.pdf', 'manuals', LIBRARY, ['y-line', 'x-line']),
-    ('lv25', 'Living spaces spec book', 2025, 'Living-Catalog-2025.pdf', 'manuals', LIBRARY, ['living']),
+    ('pc25', 'Proline & Classicline spec book', 2026, 'Proline-Classic-Catalog-2025.pdf', 'manuals', LIBRARY, ['proline', 'classicline']),
+    ('yx25', 'Y-line & X-line spec book', 2026, 'Y-line-X-line-Catalog-2025.pdf', 'manuals', LIBRARY, ['y-line', 'x-line']),
+    ('lv25', 'Living spaces spec book', 2026, 'Living-Catalog-2025.pdf', 'manuals', LIBRARY, ['living']),
     ('rp26', 'Product range Proline128 / Classicline', 2026, 'Product-Range-Pro-Classic-2026-EN.pdf', 'downloads', SITE, ['proline', 'classicline']),
     ('ry26', 'Product range Y-line / X-line', 2026, 'Product-Range-Y-X-2026-EN.pdf', 'downloads', SITE, ['y-line', 'x-line']),
     # 2027-season documents. Not on the public site, so they carry no link (None): the page number is still shown.

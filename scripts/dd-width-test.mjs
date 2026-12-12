@@ -21,7 +21,7 @@ let f = check('Y-Line', 'Make the tall pantry left of the wine fridge 36" wide',
 assert.equal(f.length, 1);
 assert.match(f[0].message, /36 in wide \(914 mm\) is not a standard Y-Line tall width in the Pronorm spec book/);
 assert.match(f[0].message, /Nearest standard: 900 mm \(35\.43 in\) and 1200 mm \(47\.24 in\)/);
-assert.match(f[0].message, /Y-line & X-line spec book 2025/);
+assert.match(f[0].message, /Y-line & X-line spec book 2026/);
 assert.match(f[0].message, /vertical channel/);
 // widths the book lists pass, even though Kitchen Finder's email said only 300, 450 and 600
 assert.equal(check('Y-Line', 'Tall unit 900 mm wide for the ovens').length, 0);

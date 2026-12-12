@@ -58,7 +58,7 @@ if (show) console.log('\ny-line tall widths (cm):', tallY[0].widths_cm, '\n90 cm
 
 // citations: real refs resolve to a label and a deep link; made-up refs do not
 const book = describeRef('B:pc25:153');
-assert.match(book.label, /Proline & Classicline spec book 2025, page 153/);
+assert.match(book.label, /Proline & Classicline spec book 2026, page 153/);
 assert.match(book.url, /Proline-Classic-Catalog-2025\.pdf#page=153$/);
 assert.match(describeRef('C:proline:U 30-38-30').label, /Order no\. U 30-38-30/);
 assert.equal(describeRef('B:nope:1'), null);

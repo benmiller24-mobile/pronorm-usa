@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import type { Dealer, IntakeData, AIAnalysis, MappedItem, ValidationIssue } from '../../../lib/types';
 import type { UploadedFile } from './DesignEngine';
 import { supabase } from '../../../lib/supabase';
+import { loadPriceFile } from '../../../lib/pricebook-store';
 import { matchPositionsToSKUs } from '../../../lib/sku-matcher';
 import { validateLayout } from '../../../lib/constraint-validator';
 
@@ -165,8 +166,8 @@ export default function AnalysisProgress({ intakeData, uploadedFiles, dealer, on
       // 2. Submit job to the Netlify Function (returns immediately with jobId)
       setPhase('pass1');
 
-      const summaryResp = await fetch('/data/proline-catalog-summary.json');
-      const catalogSummary = await summaryResp.json();
+      // the item list of the Pronorm sales year that applies today, from private storage
+      const catalogSummary = await loadPriceFile('proline-catalog-summary.json');
 
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error('Not authenticated');
@@ -236,8 +237,7 @@ export default function AnalysisProgress({ intakeData, uploadedFiles, dealer, on
 
       // 4. Match positions to SKUs
       setPhase('matching');
-      const catalogResp = await fetch('/data/pricing-catalog.json');
-      const fullCatalog = await catalogResp.json();
+      const fullCatalog = await loadPriceFile('pricing-catalog.json');
       const mappedItems = await matchPositionsToSKUs(aiAnalysis, fullCatalog, intakeData);
 
       // 5. Validate layout

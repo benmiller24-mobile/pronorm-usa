@@ -16,7 +16,7 @@ Prices are read by position on the page (scripts/pricebook_reader.py): a price b
 it is printed under, so rows that skip price groups keep the right group for every price.
 
 Not taken from the book, carried over by order number from the list that shipped before
-(public/data/pricing-catalog.json): the diagram image of an item and its place in the browse order.
+(data/pricebook/shipped/pricing-catalog.json): the diagram image of an item and its place in the browse order.
 With --previous the new list is compared with that year's list (built by this same script) and the
 report shows what was added, dropped and repriced.
 
@@ -37,7 +37,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pricebook_reader as reader  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHIPPED = os.path.join(ROOT, 'public', 'data')   # the first list the portal shipped (diagram images and browse order are carried from it)
+# The first list the portal shipped: diagram images and browse order are carried from it. It holds prices, so it
+# is kept with the yearly lists outside the repository (it used to be served from public/data/).
+SHIPPED = os.path.join(ROOT, 'data', 'pricebook', 'shipped')
 DATA = os.path.join(ROOT, 'data', 'pricebook')     # yearly lists built here; not committed
 
 BOOKS = {
@@ -306,7 +308,7 @@ def compare(items, prev_path):
 
 
 def audit_shipped(items):
-    """How the list that shipped before (public/data/pricing-catalog.json) compares with this build of the same year."""
+    """How the list that shipped before (data/pricebook/shipped/pricing-catalog.json) compares with this build of the same year."""
     path = os.path.join(SHIPPED, 'pricing-catalog.json')
     if not os.path.exists(path):
         return None

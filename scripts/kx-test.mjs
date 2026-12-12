@@ -32,20 +32,24 @@ assert.ok(!JSON.stringify(k.special).includes('"price"'), 'special constructions
 const priceTail = /[A-Z]{1,8} ?\d{1,4}(?:-\d{1,4}){1,4}\*?[ ]{2,}\d{3,5}[ ]+\d{3,5}[ ]+\d{3,5}(?:[ ]+\d{3,5})*[ ]*$/m;
 assert.equal(k.chunks.filter((c) => priceTail.test(c[2])).length, 0, 'no order line ends in a run of prices');
 // and real list prices from the price data are not in the book text: sample rows, look for their first three prices together
+// (the price lists are not in the repository; where they have not been built this check is skipped and says so)
+const priceLists = [2026, 2027].map((y) => new URL(`../data/pricebook/${y}/pricing-search.json`, import.meta.url)).filter((u) => fs.existsSync(u));
+if (!priceLists.length) console.log('  (yearly price lists not present: the check that no list price is in the knowledge was skipped)');
 {
-  const data = JSON.parse(fs.readFileSync(new URL('../public/data/pricing-catalog.json', import.meta.url), 'utf8'));
-  const text = k.chunks.map((c) => c[2]).join('\n').replace(/\s+/g, ' ');
-  let tested = 0, found = 0;
-  for (const cats of Object.values(data)) for (const groups of Object.values(cats)) for (const rows of Object.values(groups)) {
-    for (const r of rows.slice(0, 25)) {
-      const vals = (Array.isArray(r.p) ? r.p : Object.values(r.p || {})).filter((v) => typeof v === 'number' && v > 0).map((v) => Math.round(v));
-      if (vals.length < 3 || new Set(vals.slice(0, 3)).size < 3) continue;
+  const text = ' ' + k.chunks.map((c) => c[2]).join('\n').replace(/\s+/g, ' ') + ' ';
+  for (const listUrl of priceLists) {
+    // every priced row of the list: its first prices, as the book prints them side by side, must not be in the text
+    let tested = 0;
+    const found = [];
+    for (const r of JSON.parse(fs.readFileSync(listUrl, 'utf8'))) {
+      const vals = Object.values(r.p || {}).filter((v) => typeof v === 'number');
+      if (vals.length < 3) continue;
       tested += 1;
-      if (text.includes(vals.slice(0, 3).join(' '))) found += 1;
+      if (text.includes(' ' + vals.slice(0, 4).join(' ') + ' ')) found.push(r.s);
     }
+    assert.ok(tested > 10000, `price rows checked (${tested})`);
+    assert.equal(found.length, 0, `list prices are not in the knowledge (found for ${found.slice(0, 5).join(', ')})`);
   }
-  assert.ok(tested > 1500, `price rows sampled (${tested})`);
-  assert.ok(found <= tested * 0.002, `list prices are not in the knowledge (${found} of ${tested} sampled rows found)`);
 }
 
 // retrieval: each sample question should surface a passage containing the expected words

@@ -26,7 +26,7 @@ from the same books by position on the page (data/pricebook/<year>/, kept out of
 public repository because they hold list prices): order number, category, width,
 height, description and page, never a price. An item is marked with the sales years
 whose book lists it. Without those lists the script falls back to the first list the
-portal shipped (public/data/pricing-catalog.json) checked against the newer book's text.
+portal shipped (data/pricebook/shipped/pricing-catalog.json) checked against the newer book's text.
 When a sales year ends, drop its books from SOURCES and move BASE_YEAR / NEXT_YEAR on.
 
 Prices are removed on purpose. The expert never quotes a price: list prices
@@ -74,7 +74,7 @@ SOURCES = [
     ('care', 'Care and operating instructions', None, 'Care-and-Operating-Instructions.pdf', 'downloads', SITE, [], None),
 ]
 
-# The price-book data file (public/data/pricing-catalog.json) is the BASE_YEAR item list: its page numbers refer to these books.
+# The price-book data file (data/pricebook/shipped/pricing-catalog.json, not in the repository) is the BASE_YEAR item list: its page numbers refer to these books.
 BASE_YEAR = 2026
 LINE_SOURCE = {'proline': 'pc25', 'y-line': 'yx25', 'x-line': 'yx25', 'living': 'lv25'}
 # The newer books the item list is checked against. Set NEXT_YEAR to None once the data file itself is rebuilt from them.
@@ -128,9 +128,15 @@ def page_texts(pdf):
 
 # on an order line: a tab, then nothing but price columns to the end of the line (numbers, or "-" where a
 # material is not offered; the price columns can have tabs between them too)
-ORDER_TAIL = re.compile(r'\t+\s*(?:(?:\d{2,5}|-)[ \t]*)+$')
+ORDER_TAIL = re.compile(r'\t+\s*(?:■\s*)?(?:(?:\d{2,5}|0|-)[ \t]*)+$')  # a printed 0 is a price too ("no charge")
+# an order number followed by six or more price columns set with spaces, with or without the ■ mark between:
+# "SB 6      0  0  0  150  311  471 ...", "SZL 60   ■   169  206  242 ..."
+SHORT_TAIL = re.compile(r'(?<![A-Za-z0-9])([A-Z]{1,8} ?\d{1,4}(?:-\d{1,4}){0,4}\*?)\s+(?:■\s+)?((?:(?:\d{1,5}|-)\s+){5,}(?:\d{1,5}|-))\s*$')
 SPACE_TAIL = re.compile(r'([A-Z]{1,8} ?\d{1,4}(?:-\d{1,4}){1,4}\*?) {2,}((?:\d{3,5} *){3,})$')
-NUMS_DASH = re.compile(r'^\s*(?:\d{2,5}|-)(?:\s+(?:\d{2,5}|-))*\s*$')
+NUMS_DASH = re.compile(r'^\s*(?:\d{2,5}|0|-)(?:\s+(?:\d{2,5}|0|-))*\s*$')
+MARK_ROW = re.compile(r'^\s*■\s+((?:\d{1,5}|-)(?:\s+(?:\d{1,5}|-))*)\s*$')
+PLAIN_ECHO = re.compile(r'(?<!\S)([A-Z]{1,8}\d{1,4})\1(?!\S)')
+GLUED_ECHO = re.compile(r'^([A-Z]{1,8}\d[\d-]*?)[A-Z0-9-]*?\1[A-Z0-9-]*$')
 ECHO = re.compile(r'(?<![A-Za-z0-9])([A-Z]{1,8})(\d[\d-]*\d)\1(\d{3,})(?![A-Za-z0-9])')
 HAS_ORDER_NO = re.compile(r'[A-Z]{1,8} ?\d{1,4}(?:-\d{1,4}){1,4}')
 
@@ -159,6 +165,8 @@ def _drop_echo(line):
     line = ECHO.sub(lambda m: '' if m.group(2).replace('-', '') == m.group(3) else m.group(0), line)
     if '-' in line:
         line = re.sub(r'(?<!\S)[A-Z][A-Z0-9-]{6,}(?!\S)', lambda m: '' if _is_echo(m.group(0)) else m.group(0), line)
+    # an order number without hyphens repeats as itself twice: "SB6SB6", "SZS90SZS90"
+    line = PLAIN_ECHO.sub('', line)
     return line
 
 
@@ -181,6 +189,13 @@ def clean_page(text):
         line = _drop_echo(raw.rstrip())
         if not line.strip():
             continue  # nothing but the hidden repeat of an order number
+        if GLUED_ECHO.match(line.strip()):
+            continue  # hidden repeats of two order numbers run together ("SZL60-VHBSZL60")
+        marked = MARK_ROW.match(line.replace('\t', ' '))
+        if marked:
+            # the ■ mark stands in front of the price columns: the rest of the line is prices, whatever follows it
+            rows.append([marked.group(1), False, False, True, True])
+            continue
         # In these books a tab only ever sits between the columns of an order line (width, order number, prices).
         numeric = bool(NUMS_DASH.match(line.replace('\t', ' ')))  # a row of nothing but price columns
         is_order = not numeric and ('\t' in raw or bool(HAS_ORDER_NO.search(line)))
@@ -193,6 +208,9 @@ def clean_page(text):
             if m and _is_price_tail([int(x) for x in m.group(2).split()]):
                 cut = cut[:m.end(1)]
             stripped, line = cut != line, cut
+        m = SHORT_TAIL.search(line)
+        if m:
+            line, stripped, is_order = line[:m.end(1)], True, True
         rows.append([line, is_order, open_ended, numeric, stripped])
     lines = []
     since_order = 99  # lines since the last order line: its prices can continue on the next few lines
@@ -203,7 +221,8 @@ def clean_page(text):
             nums = [int(x) for x in cells if x != '-']
             dashes = len(cells) - len(nums)
             next_open = i + 1 < len(rows) and rows[i + 1][2]
-            if nums and ((owed > 0 and len(cells) >= least) or next_open  # the price columns of the order line above or below
+            if nums and (stripped                                        # a row that began with the ■ mark
+                         or (owed > 0 and len(cells) >= least) or next_open  # the price columns of the order line above or below
                          or (dashes >= 2 and len(nums) >= 2)             # a row priced by material, some not offered
                          or (since_order <= 3 and dashes >= 1)
                          or (since_order <= 3 and len(nums) >= 2 and _is_price_tail(nums))):
@@ -430,7 +449,7 @@ def align_next_year(catalog, raw):
 
 def _catalog_from_first_list(raw):
     """Fallback when no yearly price list has been built: the first list the portal shipped, checked against the newer book's text."""
-    with open(os.path.join(ROOT, 'public', 'data', 'pricing-catalog.json')) as f:
+    with open(os.path.join(ROOT, 'data', 'pricebook', 'shipped', 'pricing-catalog.json')) as f:
         data = json.load(f)
     lines = list(data.keys())
     cats, items, seen = [], [], set()
@@ -542,7 +561,7 @@ def build_catalog(raw):
 def build_special():
     # the newest yearly list when it has been built, else the first list the portal shipped
     candidates = [os.path.join(ROOT, 'data', 'pricebook', str(y), 'special-constructions.json') for y in (NEXT_YEAR, BASE_YEAR) if y]
-    path = next((c for c in candidates if os.path.exists(c)), os.path.join(ROOT, 'public', 'data', 'special-constructions.json'))
+    path = next((c for c in candidates if os.path.exists(c)), os.path.join(ROOT, 'data', 'pricebook', 'shipped', 'special-constructions.json'))
     with open(path) as f:
         data = json.load(f)
     out = []

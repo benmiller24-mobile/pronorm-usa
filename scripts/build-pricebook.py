@@ -125,9 +125,12 @@ def build_items(rows, carry):
         for line in lines_for(r):
             seen_prices[(line, r['sku'])].add(json.dumps(r['p'], sort_keys=True))
     contextual = {k for k, v in seen_prices.items() if len(v) > 1 and k[1].startswith('MP-')}
+    # A boxed C beside the first row of a block means "Only available in classicline" (the books' own legend):
+    # the whole block is left out, like the pages marked C.
+    classic_blocks = {r['gid'] for r in rows if 'C' in r.get('flags', [])}
     for r in rows:
         lines = lines_for(r)
-        if not lines:
+        if not lines or r['gid'] in classic_blocks:
             classic += 1
             continue
         if r['title'].startswith(SC_TITLE):

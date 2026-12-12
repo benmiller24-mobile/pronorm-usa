@@ -12,6 +12,7 @@ assigns each price to the header label it sits under.
 
 Requires: pymupdf.
 """
+import bisect
 import collections
 import json
 import re
@@ -101,6 +102,24 @@ def clean_sku(text):
     return text, star
 
 
+def page_rules(page):
+    """The y positions of the horizontal rules drawn across the table. Pronorm rules off every block of a price page
+    (one illustration, its description, its order rows, its closing remarks), so a rule tells which block a line of
+    description belongs to."""
+    ys = set()
+    for d in page.get_drawings():
+        for it in d['items']:
+            if it[0] == 'l':
+                a, b = it[1], it[2]
+                if abs(a.y - b.y) < 0.6 and abs(a.x - b.x) > 250:
+                    ys.add(round((a.y + b.y) / 2, 1))
+            elif it[0] in ('re', 'qu'):
+                r = it[1] if it[0] == 're' else it[1].rect
+                if r.height < 1.5 and r.width > 250:
+                    ys.add(round((r.y0 + r.y1) / 2, 1))
+    return sorted(ys)
+
+
 def parse_book(pdf, tag):
     """All order rows of a book. `tag` is 'pc', 'yx' or 'lv'."""
     doc = pymupdf.open(pdf)
@@ -111,6 +130,7 @@ def parse_book(pdf, tag):
             stats['index_pages'] += 1
             continue
         rows = page_rows(page)
+        rules = None  # read only on pages that turn out to hold a price table
         if not rows:
             continue
         top = sorted(w for r in rows for w in r if (w[1] + w[3]) / 2 < 33)
@@ -119,6 +139,10 @@ def parse_book(pdf, tag):
         while title_words and re.fullmatch(r'[PCYX]\+?|-|P/C', title_words[-1]):
             marker.insert(0, title_words.pop())
         title = ' '.join(title_words)
+        # the line under the page title names what the page lists ("Visible sides", "Panel material")
+        sub = ' '.join(w[4] for w in sorted((w for r in rows for w in r if 33 <= (w[1] + w[3]) / 2 < 52), key=lambda w: (round(w[1]), w[0])))
+        if re.search(r'Description|Planning|Width', sub):
+            sub = ''
         head_text = ' '.join(w[4] for r in rows[:8] for w in r)
         ptype = cols = None
         sku_x = width_x = door_x = bang_x = desc_x = None
@@ -128,6 +152,18 @@ def parse_book(pdf, tag):
             height = int(m.group(1))
         group = None       # the description block the current rows belong to
         pending = []       # description lines printed above the first order row of the next block
+        cur_iv = None      # which ruled block of the page the current row is in
+        iv_groups = []     # the description blocks that have order rows in that ruled block
+
+        def close_block():
+            # Lines left over when a ruled block ends were printed under its last order row ("Price per m²",
+            # "minimum calculation area = 0.45 m²"): they close that block and say nothing about the next one.
+            nonlocal pending
+            if pending and iv_groups:
+                for g in iv_groups:
+                    g['desc'].extend(pending)
+                    g['other'].extend(pending)
+                pending = []
         last_y = None      # last row that belonged to the current block
         prev_order_y = None
         table = 0
@@ -160,11 +196,21 @@ def parse_book(pdf, tag):
                 first = cols[0][1]
                 if sku_x is None or sku_x > first - 30:
                     sku_x = first - 69
+                close_block()
                 group, prev_order_y, pending, last_y = None, None, [], None
+                cur_iv, iv_groups = None, []
                 table += 1
                 continue
             if not cols:
                 continue
+            if rules is None:
+                rules = page_rules(page)
+            iv = bisect.bisect_left(rules, y)
+            if iv != cur_iv:
+                # a rule ends the block above it: nothing printed under the rule continues that block's description
+                close_block()
+                cur_iv, iv_groups = iv, []
+                group, prev_order_y, last_y = None, None, None
             first_col = cols[0][1] - 4
             wx = width_x if width_x is not None else sku_x - 46
             dx = desc_x if desc_x is not None else wx - 141
@@ -232,6 +278,7 @@ def parse_book(pdf, tag):
             if starts:
                 group = {'desc': list(pending), 'other': list(pending), 'notes': [], 'open_note': False, 'rows': 0, 'own': 0, 'id': f'{tag}:{pno + 1}:{table}:{round(y)}'}
                 pending = []
+                iv_groups.append(group)
             if desc:
                 group['desc'].append(desc)
             group['rows'] += 1
@@ -246,10 +293,11 @@ def parse_book(pdf, tag):
             if width is None and lead_width and re.fullmatch(r'\d{1,3}(?:,\d)?', lead_width):
                 width = lead_width
             out.append({'book': tag, 'pg': pno + 1, 'y': round(y), 'sku': sku, 'pt': ptype, 'p': prices, 'cols': [c[0] for c in cols],
-                        'w': width, 'dr': door, 'h': height, 'title': title, 'head': head_text[:400], 'marker': ' '.join(marker), 'flags': flags,
+                        'w': width, 'dr': door, 'h': height, 'title': title, 'sub': sub[:80], 'head': head_text[:400], 'marker': ' '.join(marker), 'flags': flags,
                         'far': far, 'star': star, 'own': desc, 'group': group})
             stats['order_rows'] += 1
             stats['priced'] += bool(prices)
+        close_block()
     # resolve the shared description blocks into text
     for r in out:
         g = r.pop('group')

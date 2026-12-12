@@ -7,6 +7,10 @@ import { supabase } from './supabase';
 
 const BUCKET = 'pricebook';
 
+// The first sales year the portal prices with. Pronorm USA quotes from the 2027 list only: the 2026 list is no
+// longer used, although its files may still be in the store.
+export const FIRST_PRICE_YEAR = 2027;
+
 export type PriceFile =
   | 'pricing-catalog.json'
   | 'pricing-search.json'
@@ -35,7 +39,7 @@ export function priceListYears(): Promise<number[]> {
     yearsJob = (async () => {
       const { data, error } = await supabase.storage.from(BUCKET).list('', { limit: 100 });
       if (error) throw new Error(`The price lists could not be read: ${error.message}`);
-      const years = (data || []).map((f) => Number(f.name)).filter((n) => Number.isInteger(n) && n > 2000);
+      const years = (data || []).map((f) => Number(f.name)).filter((n) => Number.isInteger(n) && n >= FIRST_PRICE_YEAR);
       if (!years.length) throw new Error('No price list is available to this account.');
       return years.sort((a, b) => a - b);
     })();

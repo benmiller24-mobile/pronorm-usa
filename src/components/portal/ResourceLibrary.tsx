@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
+import FileLink from './FileLink';
 
 interface Resource {
   id: string;
@@ -283,9 +284,9 @@ export default function ResourceLibrary({ dealer, onNavigate, isAdmin }: Props) 
                     )}
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-                    <a href={r.file_url} target="_blank" rel="noopener noreferrer" style={{
+                    <FileLink url={r.file_url} style={{
                       ...btnPrimary, fontSize: 12, padding: '6px 14px', textDecoration: 'none', display: 'inline-block'
-                    }}>Download</a>
+                    }}>Download</FileLink>
                     {isAdmin && (
                       <button onClick={() => handleDelete(r.id)} style={{ ...btnSecondary, fontSize: 12, padding: '6px 12px', color: '#c0392b' }}>Delete</button>
                     )}

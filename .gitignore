@@ -5,3 +5,9 @@ dist/
 *.log
 .env
 .netlify/
+
+__pycache__/
+
+# Pronorm list prices, built locally by scripts/build-pricebook.py. Never commit: this repository is public.
+data/pricebook/
+reports/

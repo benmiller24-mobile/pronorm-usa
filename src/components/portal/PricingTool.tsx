@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { Dealer } from '../../lib/types';
+import { loadPriceFile } from '../../lib/pricebook-store';
 import PricingBrowse from './pricing/PricingBrowse';
 import PricingSearch from './pricing/PricingSearch';
 import PricingOrder from './pricing/PricingOrder';
@@ -75,8 +76,7 @@ export default function PricingTool({ dealer, onNavigate }: PricingToolProps) {
   useEffect(() => {
     async function loadCatalog() {
       try {
-        const response = await fetch('/data/pricing-catalog.json');
-        const data = await response.json();
+        const data = await loadPriceFile('pricing-catalog.json');
         setCatalogData(data);
       } catch (error) {
         console.error('Failed to load catalog:', error);
@@ -86,8 +86,7 @@ export default function PricingTool({ dealer, onNavigate }: PricingToolProps) {
     }
     async function loadSpecialConstructions() {
       try {
-        const response = await fetch('/data/special-constructions.json');
-        const data = await response.json();
+        const data = await loadPriceFile('special-constructions.json');
         setSpecialConstructionsData(data);
       } catch (error) {
         console.error('Failed to load special constructions:', error);
@@ -103,8 +102,7 @@ export default function PricingTool({ dealer, onNavigate }: PricingToolProps) {
       async function loadSearch() {
         setSearchLoading(true);
         try {
-          const response = await fetch('/data/pricing-search.json');
-          const data = await response.json();
+          const data = await loadPriceFile('pricing-search.json');
           setSearchData(data);
         } catch (error) {
           console.error('Failed to load search data:', error);

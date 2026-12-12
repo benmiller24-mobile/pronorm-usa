@@ -44,6 +44,12 @@ export default function Messages({ dealer, onNavigate, isAdmin }: Props) {
   const [filter, setFilter] = useState<'all' | 'open' | 'closed'>('all');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const dealerId = dealer?.parent_dealer_id || dealer?.id;
+  // Admins see every dealer's conversations and can start one with any dealer.
+  const [dealerList, setDealerList] = useState<any[]>([]);
+  const [targetDealerId, setTargetDealerId] = useState('');
+  const [notice, setNotice] = useState('');
+  const senderName = isAdmin ? `${dealer?.contact_name || 'Pronorm USA'} · Pronorm USA` : (dealer?.company_name || 'Dealer');
+  const dealerNameFor = (id: string) => dealerList.find(d => d.id === id)?.company_name || '';
 
   useEffect(() => { loadConversations(); }, []);
   useEffect(() => { if (selectedConvo) loadMessages(selectedConvo.id); }, [selectedConvo?.id]);
@@ -52,22 +58,25 @@ export default function Messages({ dealer, onNavigate, isAdmin }: Props) {
   async function loadConversations() {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('conversations')
-        .select('*')
-        .eq('dealer_id', dealerId)
-        .order('updated_at', { ascending: false });
+      let query = (supabase as any).from('conversations').select('*').order('updated_at', { ascending: false });
+      if (!isAdmin) query = query.eq('dealer_id', dealerId);
+      const { data, error } = await query;
       if (error) throw error;
       setConversations(data || []);
-    } catch (err) {
+      if (isAdmin && !dealerList.length) {
+        const { data: ds } = await supabase.from('dealers').select('id, company_name, contact_name, role').eq('role', 'dealer').order('company_name');
+        setDealerList(ds || []);
+      }
+    } catch (err: any) {
       console.error('Error loading conversations:', err);
+      setNotice(`Could not load conversations: ${err?.message || 'unknown error'}`);
     }
     setLoading(false);
   }
 
   async function loadMessages(convoId: string) {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('messages')
         .select('*')
         .eq('conversation_id', convoId)
@@ -75,7 +84,7 @@ export default function Messages({ dealer, onNavigate, isAdmin }: Props) {
       if (error) throw error;
       setMessages(data || []);
       // Mark unread messages as read
-      await supabase
+      await (supabase as any)
         .from('messages')
         .update({ read: true })
         .eq('conversation_id', convoId)
@@ -90,25 +99,26 @@ export default function Messages({ dealer, onNavigate, isAdmin }: Props) {
     if (!newMessage.trim() || !selectedConvo) return;
     setSending(true);
     try {
-      const { error } = await supabase.from('messages').insert({
+      const { error } = await (supabase as any).from('messages').insert({
         conversation_id: selectedConvo.id,
         sender_id: dealer.id,
-        sender_name: dealer.company_name || dealer.name || 'Dealer',
+        sender_name: senderName,
         sender_role: isAdmin ? 'admin' : (dealer.parent_dealer_id ? 'designer' : 'dealer'),
         content: newMessage.trim(),
         read: false
       });
       if (error) throw error;
-      await supabase.from('conversations').update({
+      await (supabase as any).from('conversations').update({
         updated_at: new Date().toISOString(),
         last_message: newMessage.trim().substring(0, 100),
-        last_sender_name: dealer.company_name || dealer.name || 'Dealer'
+        last_sender_name: senderName
       }).eq('id', selectedConvo.id);
       setNewMessage('');
       loadMessages(selectedConvo.id);
       loadConversations();
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error sending message:', err);
+      setNotice(`Your message was not sent: ${err?.message || 'unknown error'}`);
     }
     setSending(false);
   }
@@ -116,36 +126,41 @@ export default function Messages({ dealer, onNavigate, isAdmin }: Props) {
   async function handleCreateConversation(e: React.FormEvent) {
     e.preventDefault();
     if (!newSubject.trim() || !newFirstMessage.trim()) return;
+    if (isAdmin && !targetDealerId) { setNotice('Choose which dealer this conversation is with.'); return; }
+    setNotice('');
     setSending(true);
     try {
-      const { data: convo, error: convoErr } = await supabase
+      const { data: convo, error: convoErr } = await (supabase as any)
         .from('conversations')
         .insert({
           subject: newSubject.trim(),
-          dealer_id: dealerId,
+          dealer_id: isAdmin ? targetDealerId : dealerId,
           created_by: dealer.id,
           status: 'open',
           last_message: newFirstMessage.trim().substring(0, 100),
-          last_sender_name: dealer.company_name || dealer.name || 'Dealer'
+          last_sender_name: senderName
         })
         .select()
         .single();
       if (convoErr) throw convoErr;
-      await supabase.from('messages').insert({
+      const { error: firstErr } = await (supabase as any).from('messages').insert({
         conversation_id: convo.id,
         sender_id: dealer.id,
-        sender_name: dealer.company_name || dealer.name || 'Dealer',
+        sender_name: senderName,
         sender_role: isAdmin ? 'admin' : 'dealer',
         content: newFirstMessage.trim(),
         read: false
       });
+      if (firstErr) throw firstErr;
       setNewSubject('');
+      setTargetDealerId('');
       setNewFirstMessage('');
       setShowNewConvo(false);
       await loadConversations();
       setSelectedConvo(convo);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error creating conversation:', err);
+      setNotice(`The conversation was not created: ${err?.message || 'unknown error'}`);
     }
     setSending(false);
   }
@@ -207,8 +222,9 @@ export default function Messages({ dealer, onNavigate, isAdmin }: Props) {
             Messages
           </h1>
           <p style={{ color: '#888', fontSize: 14, margin: '4px 0 0', fontFamily: 'DM Sans, sans-serif' }}>
-            Communicate with Pronorm USA / Pinnacle Sales
+            {isAdmin ? 'Conversations with every dealer' : 'Communicate with Pronorm USA / Pinnacle Sales'}
           </p>
+          {notice && <p role="alert" style={{ color: '#b3261e', fontSize: 14, margin: '8px 0 0', fontFamily: 'DM Sans, sans-serif' }}>{notice}</p>}
         </div>
         <button style={btnPrimary} onClick={() => { setShowNewConvo(true); setSelectedConvo(null); }}>
           + New Message
@@ -248,7 +264,7 @@ export default function Messages({ dealer, onNavigate, isAdmin }: Props) {
                 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                   <span style={{ fontFamily: 'DM Sans, sans-serif', fontWeight: 600, fontSize: 14, color: dark }}>
-                    {c.subject}
+                    {isAdmin && dealerNameFor(c.dealer_id) ? `${dealerNameFor(c.dealer_id)} · ` : ''}{c.subject}
                   </span>
                   <span style={{ fontSize: 11, color: '#999' }}>{formatDate(c.updated_at)}</span>
                 </div>
@@ -269,6 +285,15 @@ export default function Messages({ dealer, onNavigate, isAdmin }: Props) {
             <div style={{ padding: 40, maxWidth: 500, margin: '0 auto' }}>
               <h2 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: 22, color: dark, marginBottom: 20 }}>New Conversation</h2>
               <form onSubmit={handleCreateConversation}>
+                {isAdmin && (
+                  <div style={{ marginBottom: 16 }}>
+                    <label htmlFor="msg-dealer" style={{ display: 'block', marginBottom: 6, fontFamily: 'DM Sans, sans-serif', fontSize: 13, fontWeight: 600, color: dark }}>Dealer</label>
+                    <select id="msg-dealer" style={inputStyle} value={targetDealerId} onChange={e => setTargetDealerId(e.target.value)} required>
+                      <option value="">Choose a dealer</option>
+                      {dealerList.map(d => <option key={d.id} value={d.id}>{d.company_name} ({d.contact_name})</option>)}
+                    </select>
+                  </div>
+                )}
                 <div style={{ marginBottom: 16 }}>
                   <label style={{ display: 'block', marginBottom: 6, fontFamily: 'DM Sans, sans-serif', fontSize: 13, fontWeight: 600, color: dark }}>Subject</label>
                   <input style={inputStyle} value={newSubject} onChange={e => setNewSubject(e.target.value)}
@@ -295,7 +320,7 @@ export default function Messages({ dealer, onNavigate, isAdmin }: Props) {
                 </div>
                 <button style={btnSecondary} onClick={async () => {
                   const newStatus = selectedConvo.status === 'open' ? 'closed' : 'open';
-                  await supabase.from('conversations').update({ status: newStatus }).eq('id', selectedConvo.id);
+                  await (supabase as any).from('conversations').update({ status: newStatus }).eq('id', selectedConvo.id);
                   setSelectedConvo({ ...selectedConvo, status: newStatus });
                   loadConversations();
                 }}>

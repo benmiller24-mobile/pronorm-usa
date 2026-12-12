@@ -11,15 +11,19 @@ Run again whenever Pronorm issues a new book:
 
     python3 scripts/kx-build-knowledge.py --manuals /path/to/folder/with/the/pdfs
 
-The three full manuals are not in the repo (about 480 MB). Download them from
-the portal library (Resources > Catalogs) into one folder first. Put the
-2027-season documents in the same folder under the file names listed in SOURCES
-(they came from Pronorm's partner download area and from Pronorm's emails). The
-older brochures are read from public/downloads/.
+The full manuals are not in the repo (about 500 MB per sales year). Put them in one
+folder under the file names listed in SOURCES: the 2026 books come from the portal
+library (Resources > Catalogs), the 2027 books and season documents from Pronorm's
+download folder and emails. The older brochures are read from public/downloads/.
 
-One edition per document: when a newer edition arrives, replace its line in
-SOURCES rather than adding a second one, so the expert never holds two editions
-of the same book.
+Two sales years can be loaded at once for the changeover (Pronorm's books switch on
+1 January). Books of the same family ('pc', 'yx', 'lv') are editions of one another:
+the answer function prefers the newest and stops using an older edition once the
+newer one's sales year has started. The item list (public/data/pricing-catalog.json)
+belongs to the older year; every item is checked against the newer book's text
+(still listed / not listed any more) and order numbers that appear only in the newer
+book are added from its pages. When the price-book data itself is rebuilt from the
+new books, set NEXT_YEAR to None and drop the old books from SOURCES.
 
 Prices are removed on purpose. The expert never quotes a price: list prices
 change with the catalogue year, and locked quotes come from Pronorm USA.
@@ -27,6 +31,8 @@ change with the catalogue year, and locked quotes come from Pronorm USA.
 Requires: pdftotext (poppler-utils).
 """
 import argparse
+import bisect
+import collections
 import gzip
 import json
 import os
@@ -40,27 +46,41 @@ OUT = os.path.join(ROOT, 'netlify', 'kx-data')
 LIBRARY = 'https://zsbzyazabqtjamhzqqxn.supabase.co/storage/v1/object/public/dealer-resources/resources'
 SITE = 'https://pronormusa.com/downloads'
 
-# key, title shown to dealers, edition year, file name, where the file lives, public link, product lines
+# key, title shown to dealers, sales year, file name, where the file lives, public link, product lines, family
 # `year` is the sales year Pronorm prints on the document, not the print date: the manuals
 # printed 09/2025 are "Sales manual 2026" (valid for orders to 31 Dec 2026); the 09/2026 print
 # is "Sales manual 2027" (valid from 1 Jan 2027).
 SOURCES = [
-    ('pc25', 'Proline & Classicline spec book', 2026, 'Proline-Classic-Catalog-2025.pdf', 'manuals', LIBRARY, ['proline', 'classicline']),
-    ('yx25', 'Y-line & X-line spec book', 2026, 'Y-line-X-line-Catalog-2025.pdf', 'manuals', LIBRARY, ['y-line', 'x-line']),
-    ('lv25', 'Living spaces spec book', 2026, 'Living-Catalog-2025.pdf', 'manuals', LIBRARY, ['living']),
-    ('rp26', 'Product range Proline128 / Classicline', 2026, 'Product-Range-Pro-Classic-2026-EN.pdf', 'downloads', SITE, ['proline', 'classicline']),
-    ('ry26', 'Product range Y-line / X-line', 2026, 'Product-Range-Y-X-2026-EN.pdf', 'downloads', SITE, ['y-line', 'x-line']),
-    # 2027-season documents. Not on the public site, so they carry no link (None): the page number is still shown.
-    ('new27', 'New products 2027 (Pronorm in-house fair presentation)', 2027, 'New-Products-2027.pdf', 'manuals', None, []),
-    ('fo27', 'Fronts overview', 2027, 'Fronts-Overview-2027.pdf', 'manuals', None, []),
-    ('hc27', 'Handle collection', 2027, 'Handle-Collection-2027.pdf', 'manuals', None, []),
-    ('wt27', 'Worktop decors Y-line / X-line', 2027, 'Worktop-Decors-YX-2027.pdf', 'manuals', None, ['y-line', 'x-line']),
-    ('ld27', 'Loving Detail (interior fittings)', 2027, 'Loving-Detail-2027.pdf', 'manuals', None, []),
-    ('care', 'Care and operating instructions', None, 'Care-and-Operating-Instructions.pdf', 'downloads', SITE, []),
+    # 2027 spec books. Not in the portal library yet, so they carry no link (None): the page number is still shown.
+    ('pc27', 'Proline & Classicline spec book', 2027, 'Proline-Classic-Spec-Book-2027.pdf', 'manuals', None, ['proline', 'classicline'], 'pc'),
+    ('yx27', 'Y-line & X-line spec book', 2027, 'Y-line-X-line-Spec-Book-2027.pdf', 'manuals', None, ['y-line', 'x-line'], 'yx'),
+    ('lv27', 'Living spaces spec book', 2027, 'Living-Spec-Book-2027.pdf', 'manuals', None, ['living'], 'lv'),
+    # 2026 spec books: in force for orders entered up to 31 Dec 2026.
+    ('pc25', 'Proline & Classicline spec book', 2026, 'Proline-Classic-Catalog-2025.pdf', 'manuals', LIBRARY, ['proline', 'classicline'], 'pc'),
+    ('yx25', 'Y-line & X-line spec book', 2026, 'Y-line-X-line-Catalog-2025.pdf', 'manuals', LIBRARY, ['y-line', 'x-line'], 'yx'),
+    ('lv25', 'Living spaces spec book', 2026, 'Living-Catalog-2025.pdf', 'manuals', LIBRARY, ['living'], 'lv'),
+    ('rp26', 'Product range Proline128 / Classicline', 2026, 'Product-Range-Pro-Classic-2026-EN.pdf', 'downloads', SITE, ['proline', 'classicline'], None),
+    ('ry26', 'Product range Y-line / X-line', 2026, 'Product-Range-Y-X-2026-EN.pdf', 'downloads', SITE, ['y-line', 'x-line'], None),
+    # 2027-season documents.
+    ('new27', 'New products 2027 (Pronorm in-house fair presentation)', 2027, 'New-Products-2027.pdf', 'manuals', None, [], None),
+    ('fo27', 'Fronts overview', 2027, 'Fronts-Overview-2027.pdf', 'manuals', None, [], None),
+    ('hc27', 'Handle collection', 2027, 'Handle-Collection-2027.pdf', 'manuals', None, [], None),
+    ('wt27', 'Worktop decors Y-line / X-line', 2027, 'Worktop-Decors-YX-2027.pdf', 'manuals', None, ['y-line', 'x-line'], None),
+    ('ld27', 'Loving Detail (interior fittings)', 2027, 'Loving-Detail-2027.pdf', 'manuals', None, [], None),
+    ('care', 'Care and operating instructions', None, 'Care-and-Operating-Instructions.pdf', 'downloads', SITE, [], None),
 ]
 
-# The price-book data file tells us which manual each product line's page numbers refer to.
+# The price-book data file (public/data/pricing-catalog.json) is the BASE_YEAR item list: its page numbers refer to these books.
+BASE_YEAR = 2026
 LINE_SOURCE = {'proline': 'pc25', 'y-line': 'yx25', 'x-line': 'yx25', 'living': 'lv25'}
+# The newer books the item list is checked against. Set NEXT_YEAR to None once the data file itself is rebuilt from them.
+NEXT_YEAR = 2027
+LINE_SOURCE_NEXT = {'proline': 'pc27', 'y-line': 'yx27', 'x-line': 'yx27', 'living': 'lv27'}
+UNIT_CATEGORIES = ('Base units', 'Wall units', 'Tall units', 'Tall shelf units', 'Wardrobe', 'Countertop units')
+# Section titles of the book pages -> the categories the item list uses. First match wins.
+CATEGORY_WORDS = [('tall shelf', 'Tall shelf units'), ('wardrobe', 'Wardrobe'), ('tall unit', 'Tall units'), ('wall shelf', 'Wall units'),
+                  ('wall unit', 'Wall units'), ('countertop', 'Countertop units'), ('base unit', 'Base units'), ('sliding door', 'Sliding door'),
+                  ('utility', 'Utility room'), ('dressing', 'Dressing room'), ('worktop', 'Worktops'), ('panel', 'Panel-'), ('spare part', 'Spare parts')]
 
 SKU = re.compile(r'\b[A-Z]{1,8}(?:/[A-Z]{1,3})?\s?\d{2,4}-\d{2,4}')
 PRICE_RUN = re.compile(r'(?:\s+\d{2,5}){6,}\s*$')  # the ten price-group columns at the end of an order line
@@ -102,20 +122,98 @@ def page_texts(pdf):
     return out.stdout.decode('utf-8', errors='replace').split('\f')
 
 
+# on an order line: a tab, then nothing but price columns to the end of the line (numbers, or "-" where a
+# material is not offered; the price columns can have tabs between them too)
+ORDER_TAIL = re.compile(r'\t+\s*(?:(?:\d{2,5}|-)[ \t]*)+$')
+SPACE_TAIL = re.compile(r'([A-Z]{1,8} ?\d{1,4}(?:-\d{1,4}){1,4}\*?) {2,}((?:\d{3,5} *){3,})$')
+NUMS_DASH = re.compile(r'^\s*(?:\d{2,5}|-)(?:\s+(?:\d{2,5}|-))*\s*$')
+ECHO = re.compile(r'(?<![A-Za-z0-9])([A-Z]{1,8})(\d[\d-]*\d)\1(\d{3,})(?![A-Za-z0-9])')
+HAS_ORDER_NO = re.compile(r'[A-Z]{1,8} ?\d{1,4}(?:-\d{1,4}){1,4}')
+
+
+def _is_echo(token):
+    """An order number glued to its own hyphen-less copy: "U30-38-30U303830", "VHYZ32-ESVHYZ32ES"."""
+    if len(token) < 7 or '-' not in token or not token[0].isupper():
+        return False
+    plain = token.replace('-', '')
+    if len(plain) % 2:
+        return False
+    half = len(plain) // 2
+    # the first copy keeps its hyphens, the second has none: find where the first copy ends
+    seen = 0
+    for i, ch in enumerate(token):
+        if ch != '-':
+            seen += 1
+        if seen == half:
+            first, second = token[:i + 1], token[i + 1:]
+            return '-' in first and '-' not in second and first.replace('-', '') == second
+    return False
+
+
+def _drop_echo(line):
+    """The 2027 books repeat each order number as hidden text ("U30-38-30U303830"): remove it."""
+    line = ECHO.sub(lambda m: '' if m.group(2).replace('-', '') == m.group(3) else m.group(0), line)
+    if '-' in line:
+        line = re.sub(r'(?<!\S)[A-Z][A-Z0-9-]{6,}(?!\S)', lambda m: '' if _is_echo(m.group(0)) else m.group(0), line)
+    return line
+
+
+def _is_price_tail(values):
+    """The rest of a price row that the page layout pushed onto its own line: a short rising series."""
+    if not 2 <= len(values) <= 12 or min(values) < 20:
+        return False
+    return sum(1 for a, b in zip(values, values[1:]) if b >= a) >= len(values) - 2 and values[-1] > values[0]
+
+
 def clean_page(text):
     """Return the page's lines with prices removed, or None for index pages."""
     if text.count('....') > 25:  # contents / order-number index: dotted leaders, no knowledge
         return None
-    lines = []
+    # first pass: what each non-empty line is
+    rows = []
     for raw in text.split('\n'):
-        line = raw.rstrip()
-        if not line.strip():
+        if not raw.strip():
             continue
+        line = _drop_echo(raw.rstrip())
+        if not line.strip():
+            continue  # nothing but the hidden repeat of an order number
+        # In these books a tab only ever sits between the columns of an order line (width, order number, prices).
+        numeric = bool(NUMS_DASH.match(line.replace('\t', ' ')))  # a row of nothing but price columns
+        is_order = not numeric and ('\t' in raw or bool(HAS_ORDER_NO.search(line)))
+        open_ended = is_order and raw.rstrip(' ').endswith('\t')  # the line stops at the tab in front of its price columns
+        stripped = False
+        if is_order:
+            cut = ORDER_TAIL.sub('', line)
+            # the first price columns can be set with spaces instead of a tab: order number, then three or more rising numbers
+            m = SPACE_TAIL.search(cut)
+            if m and _is_price_tail([int(x) for x in m.group(2).split()]):
+                cut = cut[:m.end(1)]
+            stripped, line = cut != line, cut
+        rows.append([line, is_order, open_ended, numeric, stripped])
+    lines = []
+    since_order = 99  # lines since the last order line: its prices can continue on the next few lines
+    owed, least = 0, 1  # price rows still expected after an order line, and how many numbers such a row must have
+    for i, (line, is_order, open_ended, numeric, stripped) in enumerate(rows):
+        if numeric:
+            cells = line.split()
+            nums = [int(x) for x in cells if x != '-']
+            dashes = len(cells) - len(nums)
+            next_open = i + 1 < len(rows) and rows[i + 1][2]
+            if nums and ((owed > 0 and len(cells) >= least) or next_open  # the price columns of the order line above or below
+                         or (dashes >= 2 and len(nums) >= 2)             # a row priced by material, some not offered
+                         or (since_order <= 3 and dashes >= 1)
+                         or (since_order <= 3 and len(nums) >= 2 and _is_price_tail(nums))):
+                owed = max(0, owed - 1)
+                continue
+        # an order line with no prices on it owes up to two price rows of any length; one that had prices can
+        # still wrap its last columns onto the next line (two numbers or more, so a lone drawing dimension stays)
+        owed, least = (2, 1) if open_ended else (1, 2) if stripped else (0, 1)
+        since_order = 0 if is_order else since_order + 1
         line = strip_prices(line)
         if not line.strip():
             continue
         line = PRICE_HEAD.sub('', line)
-        line = SPACES.sub('  ', line).strip()
+        line = SPACES.sub('  ', line.replace('\t', '  ')).strip()
         if line:
             lines.append(line)
     if sum(len(l) for l in lines) < 60:
@@ -142,13 +240,15 @@ def chunk_page(lines):
 
 
 def build_book(manuals_dir):
-    sources, chunks = [], []
-    for key, title, year, fname, where, base, lines in SOURCES:
+    sources, chunks, raw = [], [], {}
+    for key, title, year, fname, where, base, lines, family in SOURCES:
         path = os.path.join(manuals_dir if where == 'manuals' else os.path.join(ROOT, 'public', 'downloads'), fname)
         if not os.path.exists(path):
             print(f'  ! missing {path} - skipped', file=sys.stderr)
             continue
         pages = page_texts(path)
+        if family:
+            raw[key] = pages
         kept = 0
         idx = len(sources)
         for n, text in enumerate(pages, start=1):
@@ -159,24 +259,181 @@ def build_book(manuals_dir):
                 chunks.append([idx, n, body])
                 kept += 1
         sources.append({'key': key, 'title': title, 'year': year, 'url': f'{base}/{fname}' if base else None, 'lines': lines,
-                        'pages': len(pages), 'chunks': kept})
+                        'family': family, 'pages': len(pages), 'chunks': kept})
         print(f'  {key}: {len(pages)} pages -> {kept} passages')
-    return sources, chunks
+    return sources, chunks, raw
 
 
-def build_catalog():
+# ── Checking the item list against the newer book ───────────────────────────
+
+TOKEN = re.compile(r'(?<![A-Za-z0-9/\-])([A-Z]{1,6}(?: [A-Z]{1,5})?) (\d{1,3}(?:-\d{1,4}){1,4})(?![0-9A-Za-z]|-\d)')
+WS = re.compile(r'[ \t\u00a0]+')
+CARCASE = re.compile(r'Carcase height\s+(\d{3,4})\s*mm')
+
+
+def _squeeze(text):
+    return re.sub(r'\s+', '', text)
+
+
+def _is_index(page):
+    return page.count('....') > 25
+
+
+def book_index(pages):
+    """Order numbers found on the book's pages, plus a whitespace-free copy of the text for a looser lookup."""
+    norm = [WS.sub(' ', p) for p in pages]
+    index = [_is_index(p) for p in pages]
+    toks = {}
+    for n, (q, skip) in enumerate(zip(norm, index), start=1):
+        if skip:
+            continue
+        for m in TOKEN.finditer(q):
+            toks.setdefault(m.group(1) + ' ' + m.group(2), n)
+    parts, starts, pos = [], [], 0
+    for q in norm:
+        sq = _squeeze(q)
+        starts.append(pos)
+        parts.append(sq)
+        pos += len(sq) + 1
+    return {'toks': toks, 'norm': norm, 'index': index, 'squeezed': '\f'.join(parts), 'starts': starts}
+
+
+def page_of(bi, sku):
+    """Page of the book that lists this order number; 0 when the book does not list it."""
+    n = bi['toks'].get(sku)
+    if n:
+        return n
+    needle, text, first, at = _squeeze(sku), bi['squeezed'], 0, 0
+    for _ in range(6):  # prefer a page that is not the order-number index
+        at = text.find(needle, at)
+        if at < 0:
+            break
+        n = bisect.bisect_right(bi['starts'], at)
+        if not bi['index'][n - 1]:
+            return n
+        first = first or n
+        at += len(needle)
+    return first
+
+
+def _yx_line(page):
+    """Y-line or X-line, from the marker at the end of the page's section title (same rule as scripts/parse-pricebooks.py)."""
+    for raw in page.split('\n')[:6]:
+        t = raw.strip()
+        if re.search(r'(^|\s)X\s*$', t) and not re.search(r'\bY\s+X\s*$', t):
+            return 'x-line'
+        if re.search(r'(^|\s)Y(\s+X)?\s*$', t):
+            return 'y-line'
+    return 'y-line'
+
+
+def _page_title(page):
+    for raw in page.split('\n'):
+        t = WS.sub(' ', raw).strip()
+        if t:
+            return re.sub(r'(\s+(P\+?|C|Y|X|P ?/ ?C|P -))+$', '', t).strip()
+    return ''
+
+
+def align_next_year(catalog, raw):
+    """Mark every item of the BASE_YEAR list as listed / not listed in the NEXT_YEAR book, and add the
+    order numbers that only the NEXT_YEAR book lists. Items get two extra fields:
+      [8] page in the NEXT_YEAR book (0 = not listed there, None = could not be checked)
+      [9] 1 when the item is new in the NEXT_YEAR book (it is not in the BASE_YEAR list)."""
+    lines, cats, items = catalog['lines'], catalog['categories'], catalog['items']
+    if not NEXT_YEAR or any(LINE_SOURCE_NEXT.get(l) not in raw or LINE_SOURCE.get(l) not in raw for l in lines):
+        for it in items:
+            it.extend([None, 0])
+        print('  item list not checked against a newer book (books missing or NEXT_YEAR is None)')
+        return None
+    idx = {key: book_index(raw[key]) for key in set(LINE_SOURCE.values()) | set(LINE_SOURCE_NEXT.values())}
+    stats = collections.Counter()
+    on_page = collections.defaultdict(collections.Counter)  # (next book, page) -> categories of the known items there
+    known = collections.defaultdict(set)                    # next book -> whitespace-free order numbers already in the list
+    for it in items:
+        line = lines[it[1]]
+        old, new = idx[LINE_SOURCE[line]], idx[LINE_SOURCE_NEXT[line]]
+        known[LINE_SOURCE_NEXT[line]].add(_squeeze(it[0]))
+        if not page_of(old, it[0]):       # the same lookup cannot find it in its own book: no claim either way
+            it.extend([None, 0])
+            stats[(line, 'unchecked')] += 1
+            continue
+        p = page_of(new, it[0])
+        it.extend([p, 0])
+        stats[(line, 'kept' if p else 'gone')] += 1
+        if p:
+            on_page[(LINE_SOURCE_NEXT[line], p)][(it[1], it[2])] += 1
+    # Width of a new item: the number in the page's width column, taken only when it agrees with the
+    # first number of the order number (two independent readings of the same page).
+    # Two-word order numbers ("R HG 60-196-02") are real only with a first word the list already uses that way;
+    # anything else is a stray letter from the row in front of the number.
+    starters = {it[0].split(' ')[0] for it in items if len(it[0].split(' ')) == 3}
+    added = 0
+    for line_key, (old_key, new_key) in {b: (LINE_SOURCE[l], b) for l, b in LINE_SOURCE_NEXT.items()}.items():
+        old, new = idx[old_key], idx[new_key]
+        pages = raw[new_key]
+        for tok, page in new['toks'].items():
+            sq = _squeeze(tok)
+            if tok in old['toks'] or sq in known[new_key] or sq in old['squeezed']:
+                continue
+            words = tok.split(' ')
+            if len(words) == 3 and words[0] not in starters:
+                continue
+            raw_page = pages[page - 1]
+            if new_key.startswith('yx'):
+                line = _yx_line(raw_page)
+            else:
+                line = next(l for l, b in LINE_SOURCE_NEXT.items() if b == new_key)
+            if line not in lines:
+                continue
+            li = lines.index(line)
+            title = _page_title(raw_page)
+            # category: the page's own section title first; the known items on the page only when the title says nothing
+            low = title.lower()
+            name = next((cat for word, cat in CATEGORY_WORDS if word in low), None)
+            votes = collections.Counter({c: n for (l, c), n in on_page[(new_key, page)].items() if l == li})
+            if name is None and votes:
+                ci = votes.most_common(1)[0][0]
+            else:
+                name = name or 'Other'
+                if name not in cats:
+                    cats.append(name)
+                ci = cats.index(name)
+            first = int(tok.rsplit(' ', 1)[1].split('-')[0])
+            m = CARCASE.search(raw_page)
+            height = int(m.group(1)) if m and cats[ci] in UNIT_CATEGORIES else 0
+            left, column = '', None
+            for row in new['norm'][page - 1].split('\n'):
+                at = row.find(tok)
+                if at >= 0:
+                    before = ' ' + row[:at]
+                    col = re.search(r'\s(\d{1,3})(?:\s+(?:L/R|L|R))?\s*$', before)
+                    column = int(col.group(1)) if col else None
+                    left = re.sub(r'(\s+(?:L/R|[A-Z]\d?|\d{1,3}|!))+\s*$', '', before).strip(' !')
+                    break
+            width = first if cats[ci] in UNIT_CATEGORIES and column == first and 10 <= first <= 300 else None
+            desc = '. '.join(x for x in (title, left) if x)[:160]
+            items.append([tok, li, ci, width, height, desc, None, '', page, 1])
+            known[new_key].add(sq)
+            stats[(line, 'new')] += 1
+            added += 1
+    summary = {}
+    for line in lines:
+        summary[line] = {k: stats[(line, k)] for k in ('kept', 'gone', 'new', 'unchecked')}
+        print(f'  {line}: {summary[line]}')
+    return summary
+
+
+def build_catalog(raw):
     with open(os.path.join(ROOT, 'public', 'data', 'pricing-catalog.json')) as f:
         data = json.load(f)
     lines = list(data.keys())
     cats, items, seen = [], [], set()
-    sizes = {}
     for li, line in enumerate(lines):
-        sizes[line] = {}
         for cat, groups in data[line].items():
             if cat not in cats:
                 cats.append(cat)
             ci = cats.index(cat)
-            widths, heights = set(), set()
             for height, rows in groups.items():
                 h = int(height) if str(height).isdigit() else 0
                 for r in rows:
@@ -190,13 +447,34 @@ def build_catalog():
                         desc = ''
                     items.append([sku, li, ci, w if isinstance(w, (int, float)) else None, h, desc,
                                   r.get('pg') if isinstance(r.get('pg'), int) else None, (r.get('dr') or '') or ''])
-                    if isinstance(w, (int, float)):
-                        widths.add(w)
-                    if h:
-                        heights.add(h)
-            sizes[line][cat] = {'widths_cm': sorted(widths), 'carcase_heights_mm': sorted(heights),
-                                'items': sum(len(v) for v in groups.values())}
-    return {'lines': lines, 'categories': cats, 'line_source': LINE_SOURCE, 'items': items}, sizes
+    catalog = {'lines': lines, 'categories': cats, 'line_source': LINE_SOURCE, 'base_year': BASE_YEAR, 'items': items}
+    changes = align_next_year(catalog, raw)
+    if changes:
+        catalog.update({'next_year': NEXT_YEAR, 'line_source_next': LINE_SOURCE_NEXT, 'changes': changes})
+    # standard sizes per line and category, for each sales year the list covers
+    def table(keep):
+        out = {}
+        for it in items:
+            if not keep(it):
+                continue
+            slot = out.setdefault((it[1], it[2]), {'w': set(), 'h': set(), 'n': 0})
+            slot['n'] += 1
+            if it[3] is not None:
+                slot['w'].add(it[3])
+            if it[4]:
+                slot['h'].add(it[4])
+        return out
+    base = table(lambda it: not it[9])
+    nxt = table(lambda it: it[8] is None or it[8] > 0) if changes else {}
+    sizes = {line: {} for line in lines}
+    for (li, ci) in sorted(set(base) | set(nxt)):
+        entry = {}
+        for year, tab in ((BASE_YEAR, base), (NEXT_YEAR, nxt)):
+            if (li, ci) in tab:
+                t = tab[(li, ci)]
+                entry[str(year)] = {'widths_cm': sorted(t['w']), 'carcase_heights_mm': sorted(t['h']), 'items': t['n']}
+        sizes[lines[li]][cats[ci]] = entry
+    return catalog, sizes
 
 
 def build_special():
@@ -211,23 +489,29 @@ def build_special():
     return out
 
 
-def write_sizes_module(sizes, sources):
+def write_sizes_module(sizes, sources, has_next):
     """The Design Desk pre-flight check reads the book's standard widths from this generated module."""
     by_key = {s['key']: s for s in sources}
     widths, edition = {}, {}
-    for line, cats in sizes.items():
-        src = by_key.get(LINE_SOURCE.get(line))
-        if not src:
+    for year, mapping in ((BASE_YEAR, LINE_SOURCE), (NEXT_YEAR, LINE_SOURCE_NEXT if has_next else {})):
+        if not year or not mapping:
             continue
-        edition[line] = f"{src['title']} {src['year']}" if src.get('year') else src['title']
-        widths[line] = {cat: [int(round(w * 10)) for w in v['widths_cm']] for cat, v in cats.items() if v['widths_cm']}
+        widths[str(year)], edition[str(year)] = {}, {}
+        for line, cats in sizes.items():
+            src = by_key.get(mapping.get(line))
+            if not src:
+                continue
+            edition[str(year)][line] = f"{src['title']} {src['year']}" if src.get('year') else src['title']
+            widths[str(year)][line] = {cat: [int(round(w * 10)) for w in v[str(year)]['widths_cm']]
+                                       for cat, v in cats.items() if str(year) in v and v[str(year)]['widths_cm']}
     path = os.path.join(ROOT, 'src', 'lib', 'pronorm-standard-sizes.js')
     with open(path, 'w') as f:
         f.write('// Generated by scripts/kx-build-knowledge.py from the Pronorm spec book data. Do not edit by hand:\n')
         f.write('// load the new book and run the script again.\n')
-        f.write('// Widths (mm) that appear on at least one orderable item, per product line and category.\n')
-        f.write('export const STANDARD_WIDTHS_MM = ' + json.dumps(widths, separators=(',', ':')) + ';\n')
-        f.write('export const SIZE_SOURCE = ' + json.dumps(edition, separators=(',', ':')) + ';\n')
+        f.write('// Widths (mm) that appear on at least one orderable item, per sales year, product line and category.\n')
+        f.write('export const STANDARD_WIDTHS_BY_YEAR = ' + json.dumps(widths, separators=(',', ':')) + ';\n')
+        f.write('export const SIZE_SOURCE_BY_YEAR = ' + json.dumps(edition, separators=(',', ':')) + ';\n')
+        f.write('export const SIZE_YEARS = ' + json.dumps(sorted(int(y) for y in widths)) + ';\n')
     print(f'  wrote {os.path.relpath(path, ROOT)}')
 
 
@@ -246,15 +530,15 @@ def write(name, obj, gz=False):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--manuals', required=True, help='folder holding the three full sales-manual PDFs')
+    ap.add_argument('--manuals', required=True, help='folder holding the spec book PDFs named in SOURCES')
     args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     print('Reading the books...')
-    sources, chunks = build_book(args.manuals)
+    sources, chunks, raw = build_book(args.manuals)
     if not chunks:
         sys.exit('No book text was read. Check --manuals and that pdftotext is installed.')
-    print('Reading the price-book data...')
-    catalog, sizes = build_catalog()
+    print('Reading the price-book data and checking it against the newer book...')
+    catalog, sizes = build_catalog(raw)
     special = build_special()
     print('Writing...')
     write('book.json', {'chunks': chunks}, gz=True)
@@ -264,7 +548,7 @@ def main():
     write('sources.json', {'built': date.today().isoformat(), 'sources': sources,
                            'counts': {'passages': len(chunks), 'catalog_items': len(catalog['items']),
                                       'special_constructions': len(special)}})
-    write_sizes_module(sizes, sources)
+    write_sizes_module(sizes, sources, 'next_year' in catalog)
     print(f'Done: {len(chunks)} passages, {len(catalog["items"])} catalogue items, {len(special)} special constructions.')
 
 

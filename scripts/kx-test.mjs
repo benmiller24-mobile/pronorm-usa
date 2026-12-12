@@ -3,12 +3,15 @@
 //   node scripts/kx-test.mjs            asserts only
 //   node scripts/kx-test.mjs --show     also prints what each sample question retrieves
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   loadKnowledge, knowledgeSummary, tokenize, searchBook, findCatalogItems, standardSizes, searchSpecial,
-  describeRef, runExpert, finalize, anthropicCaller, TOOLS, SYSTEM_PROMPT, contextBlock,
+  describeRef, runExpert, finalize, anthropicCaller, TOOLS, SYSTEM_PROMPT, contextBlock, setClock,
 } from '../netlify/lib/kx-engine.mjs';
 
 const show = process.argv.includes('--show');
+// A fixed date inside the changeover: the 2026 books are still in force, the 2027 books are loaded.
+setClock(() => new Date('2026-12-12T12:00:00Z'));
 const t0 = Date.now();
 const k = loadKnowledge();
 const loadMs = Date.now() - t0;
@@ -25,6 +28,25 @@ assert.deepEqual(tokenize('Is it possible with Pronorm?'), []);
 const priceRows = k.chunks.filter((c) => /U 30-38-30\s+\d{3}\s+\d{3}\s+\d{3}/.test(c[2])).length;
 assert.equal(priceRows, 0, 'price columns stripped from order lines');
 assert.ok(!JSON.stringify(k.special).includes('"price"'), 'special constructions carry no price');
+// no order line keeps price columns behind its order number, in any layout of any edition
+const priceTail = /[A-Z]{1,8} ?\d{1,4}(?:-\d{1,4}){1,4}\*?[ ]{2,}\d{3,5}[ ]+\d{3,5}[ ]+\d{3,5}(?:[ ]+\d{3,5})*[ ]*$/m;
+assert.equal(k.chunks.filter((c) => priceTail.test(c[2])).length, 0, 'no order line ends in a run of prices');
+// and real list prices from the price data are not in the book text: sample rows, look for their first three prices together
+{
+  const data = JSON.parse(fs.readFileSync(new URL('../public/data/pricing-catalog.json', import.meta.url), 'utf8'));
+  const text = k.chunks.map((c) => c[2]).join('\n').replace(/\s+/g, ' ');
+  let tested = 0, found = 0;
+  for (const cats of Object.values(data)) for (const groups of Object.values(cats)) for (const rows of Object.values(groups)) {
+    for (const r of rows.slice(0, 25)) {
+      const vals = (Array.isArray(r.p) ? r.p : Object.values(r.p || {})).filter((v) => typeof v === 'number' && v > 0).map((v) => Math.round(v));
+      if (vals.length < 3 || new Set(vals.slice(0, 3)).size < 3) continue;
+      tested += 1;
+      if (text.includes(vals.slice(0, 3).join(' '))) found += 1;
+    }
+  }
+  assert.ok(tested > 1500, `price rows sampled (${tested})`);
+  assert.ok(found <= tested * 0.002, `list prices are not in the knowledge (${found} of ${tested} sampled rows found)`);
+}
 
 // retrieval: each sample question should surface a passage containing the expected words
 const samples = [
@@ -51,7 +73,10 @@ const tall90 = findCatalogItems({ line: 'y-line', category: 'Tall units', width_
 assert.ok(tall90.total > 0 && tall90.items.every((i) => i.width_cm === 90 && i.line === 'y-line'));
 assert.equal(findCatalogItems({ line: 'y-line', category: 'Tall units', width_cm: 91 }).total, 0);
 const bySku = findCatalogItems({ sku: 'U 30-38-30' });
-assert.ok(bySku.items.some((i) => i.order_no === 'U 30-38-30' && i.book_page === 153));
+const u30 = bySku.items.find((i) => i.order_no === 'U 30-38-30');
+assert.deepEqual(u30.listed_in, [2026, 2027]);
+assert.match(u30.book, /Proline & Classicline spec book 2027/); assert.ok(Number.isInteger(u30.book_page) && u30.book_page > 0);
+assert.match(describeRef(u30.ref).label, /Order no\. U 30-38-30, Proline & Classicline spec book 2027, page \d+ \(2026 book: page 153\)/);
 assert.ok(findCatalogItems({ sku: 'hsp 60-214', line: 'proline' }).total > 3, 'prefix search, any case');
 assert.ok(searchSpecial({ query: 'increased depth carcase side', line: 'proline' }).length > 0);
 if (show) console.log('\ny-line tall widths (cm):', tallY[0].widths_cm, '\n90 cm y-line talls:', tall90.total, tall90.items.slice(0, 4).map((i) => i.order_no));
@@ -66,7 +91,50 @@ assert.equal(describeRef('B:nope:1'), null);
 const fresh = describeRef('B:new27:3');
 assert.match(fresh.label, /New products 2027 .*page 3/); assert.equal(fresh.url, null); assert.equal(fresh.year, 2027);
 assert.ok(sum.sources.some((x) => x.key === 'fo27' && x.year === 2027) && !sum.sources.some((x) => ['fo25', 'ld25', 'hc26'].includes(x.key)), 'one edition per document');
-assert.ok(searchBook('multifunction tall unit 155 hinges').some((h) => h.ref.startsWith('B:new27:')), 'new 2027 items are findable');
+assert.ok(searchBook('multifunction tall unit 155 hinges', { limit: 12 }).some((h) => h.ref.startsWith('B:new27:')), 'the new-products presentation is findable');
+
+// ── two sales years are loaded ──────────────────────────────────────────────
+const key = (h) => h.ref.split(':')[1];
+// the 2027 spec books are loaded and rank first; the 2026 books are still used, at most two passages per search
+assert.ok(['pc27', 'yx27', 'lv27', 'pc25', 'yx25', 'lv25'].every((x) => sum.sources.some((q) => q.key === x)));
+assert.equal(sum.sources.find((q) => q.key === 'pc27').applies_to, 'orders entered from 1 Jan 2027');
+assert.equal(sum.sources.find((q) => q.key === 'pc25').applies_to, 'orders entered up to 31 Dec 2026');
+assert.deepEqual([sum.item_list.base_year, sum.item_list.checked_against], [2026, 2027]);
+for (const [q, line] of [['tall unit for an appliance niche height', 'proline'], ['carcase heights plinth height table of dimensions', 'y-line'], ['handleless channel profile', 'x-line']]) {
+  const hits = searchBook(q, { line, limit: 8 });
+  const books = hits.filter((h) => ['pc27', 'yx27', 'lv27', 'pc25', 'yx25', 'lv25'].includes(key(h)));
+  assert.ok(books.length > 0 && key(books[0]).endsWith('27'), `"${q}": of the spec books, the 2027 edition ranks first (${books[0] && books[0].ref})`);
+  assert.ok(hits.filter((h) => ['pc25', 'yx25', 'lv25'].includes(key(h))).length <= 2, 'at most two passages from the older book');
+  assert.ok(hits.filter((h) => key(h).endsWith('27')).every((h) => !h.applies_to || h.applies_to === 'orders entered from 1 Jan 2027'));
+}
+// an item the 2027 book adds (multifunctional tall unit, 100 cm wide) and one it drops (the old wardrobe units)
+const hmr = findCatalogItems({ sku: 'HMR 100-195' });
+assert.ok(hmr.total > 0 && hmr.items.every((i) => String(i.listed_in) === '2027' && /New in the 2027 spec book: orderable for orders entered from 1 Jan 2027/.test(i.note)));
+assert.ok(hmr.items.some((i) => i.width_cm === 100 && i.category === 'Tall units' && i.carcase_height_mm === 1952));
+assert.match(describeRef(hmr.items[0].ref).label, /Order no\. HMR 100-195-\d+, Proline & Classicline spec book 2027, page \d+$/);
+const gh = findCatalogItems({ sku: 'GH 30-220' });
+assert.ok(gh.total > 0 && gh.items.every((i) => String(i.listed_in) === '2026' && /Not listed in the 2027 spec book: orderable only for orders entered up to 31 Dec 2026/.test(i.note)));
+assert.deepEqual(gh.widths_cm_found, []); assert.deepEqual(gh.widths_cm_only_in_2026_book, [30]);
+assert.match(describeRef(gh.items[0].ref).label, /spec book 2026, page \d+; not in the 2027 book$/);
+// size tables come from the 2027 book and show where 2026 differs
+const tallP = standardSizes({ line: 'proline', category: 'Tall units' })[0];
+assert.match(tallP.book, /spec book 2027/); assert.ok(tallP.widths_cm.includes(100));
+assert.ok(!tallP.in_2026_book.widths_cm.includes(100)); assert.equal(tallP.in_2026_book.applies_to, 'orders entered up to 31 Dec 2026');
+assert.equal(standardSizes({ line: 'y-line', category: 'Tall units' })[0].in_2026_book, undefined, 'no 2026 row when the two years agree');
+assert.match(describeRef('Z:proline:Tall units').label, /Standard widths, proline tall units \(Proline & Classicline spec book 2027\)/);
+assert.match(SYSTEM_PROMPT, /the books switch on 1 January/); assert.match(SYSTEM_PROMPT, /never offer an item for an order year whose book does not list it/);
+assert.match(contextBlock({}), /Today's date: 2026-12-12/);
+// from 1 January the 2026 books are retired on their own: no passages, no 2026 rows, dropped items read as discontinued
+setClock(() => new Date('2027-01-01T00:00:01Z'));
+assert.ok(knowledgeSummary().sources.filter((q) => q.retired).map((q) => q.key).sort().join() === 'lv25,pc25,yx25');
+for (const q of ['tall unit for an appliance niche height', 'wardrobe unit', 'carcase heights plinth height']) {
+  assert.ok(searchBook(q, { limit: 12 }).every((h) => !['pc25', 'yx25', 'lv25'].includes(key(h))), `"${q}": no passage from a retired book`);
+}
+assert.match(findCatalogItems({ sku: 'GH 30-220' }).items[0].note, /Not listed in the 2027 spec book: discontinued\. Do not offer it\./);
+assert.match(findCatalogItems({ sku: 'HMR 100-195' }).items[0].note, /^Added in the 2027 spec book/);
+assert.equal(standardSizes({ line: 'proline', category: 'Tall units' })[0].in_2026_book, undefined);
+assert.doesNotMatch(describeRef(u30.ref).label, /2026 book/);
+setClock(() => new Date('2026-12-12T12:00:00Z'));
 assert.equal(describeRef('C:proline:FAKE 99-99'), null);
 assert.equal(describeRef('A:123'), null, 'a confirmed-answer ref needs the row it came from');
 assert.equal(describeRef('garbage'), null);
@@ -112,7 +180,7 @@ const result = await runExpert({
 });
 assert.equal(calls.length, 2);
 assert.equal(calls[0].messages.length, 3, 'history is sent as earlier turns');
-assert.match(calls[0].messages[2].content, /<context>\nProduct line the dealer selected: y-line/);
+assert.match(calls[0].messages[2].content, /<context>\nToday's date: 2026-12-12\nProduct line the dealer selected: y-line/);
 assert.equal(calls[0].tool_choice.type, 'auto');
 assert.equal(result.grounded, true);
 assert.deepEqual(result.citations.map((c) => c.kind), ['sizes', 'confirmed']);
@@ -167,7 +235,7 @@ assert.equal(bad, 1, 'a bad request is not retried');
 assert.ok(SYSTEM_PROMPT.includes('Never state a price'));
 assert.equal(TOOLS.length, 6);
 assert.ok(TOOLS.every((t) => t.name && t.description && t.input_schema?.type === 'object'));
-assert.equal(contextBlock({}), '');
+assert.equal(contextBlock({}), "<context>\nToday's date: 2026-12-12\n</context>\n\n", 'the date is always given: the spec books switch on 1 January');
 assert.match(contextBlock({ room: { name: 'Kitchen', spec: { product_line: 'Y-line', handle: 'Handleless' } }, role: 'designer' }), /product line: Y-line[\s\S]*a dealer's designer/);
 
 console.log(`Kitchen Expert checks passed. Knowledge: ${sum.counts.passages} passages, ${sum.counts.catalog_items} items, loaded in ${loadMs} ms.`);

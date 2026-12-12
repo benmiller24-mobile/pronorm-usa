@@ -7,7 +7,8 @@ interface Answer {
   origin: string; status: 'pending' | 'approved' | 'retired'; admin_note: string | null; updated_at: string;
 }
 interface Settings { expert_email: string; reply_to_email: string; expert_label: string; model: string; dealers_enabled: boolean; daily_limit: number }
-interface Knowledge { built: string; counts: { passages: number; catalog_items: number; special_constructions: number }; sources: { key: string; title: string; year: number | null; pages: number; passages: number; url: string | null }[] }
+interface Knowledge { built: string; counts: { passages: number; catalog_items: number; special_constructions: number }; sources: { key: string; title: string; year: number | null; pages: number; passages: number; url: string | null; applies_to?: string; retired?: boolean }[];
+  item_list?: { base_year: number | null; checked_against?: number; changes?: Record<string, { kept: number; gone: number; new: number; unchecked: number }> } }
 
 const ACOLS = 'id, question, answer, product_lines, source_label, confirmed_on, origin, status, admin_note, updated_at';
 const MODEL_NAMES: [string, string][] = [['claude-haiku-5-5', 'Fastest, lowest cost'], ['claude-sonnet-5-5', 'Balanced (recommended)'], ['claude-opus-5-5', 'Most careful, highest cost']];
@@ -270,8 +271,12 @@ export default function ExpertAdmin({ onChanged, onOpenThread }: { onChanged: ()
               {knowledge.counts.passages.toLocaleString()} passages from the spec books and brochures, {knowledge.counts.catalog_items.toLocaleString()} orderable items, {knowledge.counts.special_constructions} special constructions, and {answers.filter((a) => a.status === 'approved').length} confirmed answers. Prices are left out. Built {fmtDate(knowledge.built)}.
             </p>
             <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.86rem', color: C.text, lineHeight: 1.6 }}>
-              {knowledge.sources.map((s) => <li key={s.key}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: C.copper }}>{s.title}</a> : s.title}{s.year ? `, ${s.year} edition` : ''} · {s.pages} pages</li>)}
+              {knowledge.sources.map((s) => <li key={s.key}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer" style={{ color: C.copper }}>{s.title}</a> : s.title}{s.year ? `, ${s.year} edition` : ''} · {s.pages} pages{s.retired ? ' · no longer used (a newer edition is in force)' : s.applies_to ? ` · ${s.applies_to}` : ''}</li>)}
             </ul>
+            {knowledge.item_list?.checked_against && knowledge.item_list.changes && (() => {
+              const t = Object.values(knowledge.item_list!.changes!).reduce((a, c) => ({ kept: a.kept + c.kept, gone: a.gone + c.gone, added: a.added + c.new }), { kept: 0, gone: 0, added: 0 });
+              return <p style={{ ...small, margin: '0.5rem 0 0' }}>Item list: the {knowledge.item_list!.base_year} book's order numbers, each checked against the {knowledge.item_list!.checked_against} book. {t.kept.toLocaleString()} are in both, {t.gone.toLocaleString()} are not in the {knowledge.item_list!.checked_against} book, and {t.added.toLocaleString()} are new in it. The older books stop being used on 1 January {knowledge.item_list!.checked_against}.</p>;
+            })()}
           </>
         )}
       </div>

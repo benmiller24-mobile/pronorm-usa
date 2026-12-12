@@ -1,4 +1,4 @@
-import { STANDARD_WIDTHS_MM, SIZE_SOURCE } from './pronorm-standard-sizes.js';
+import { STANDARD_WIDTHS_BY_YEAR, SIZE_SOURCE_BY_YEAR, SIZE_YEARS } from './pronorm-standard-sizes.js';
 
 // Design Desk core rules. Plain JS on purpose: the browser and the Netlify
 // functions both import this file, so the pre-flight check a dealer sees is the
@@ -66,8 +66,20 @@ export function revisionCost(room, rev, settings) {
   return { billable: true, unit: '1 revision credit', why: `Past the ${free} included revision${free === 1 ? '' : 's'}` };
 }
 
-/** Standard tall-unit widths (mm) from the spec book for the room's product line; all lines when it is not set. */
-export function bookTallWidths(productLine) {
+/** The spec book year to check against: the room's price catalogue year when that book is loaded, else the newest book. */
+export function bookYear(catalogueYear) {
+  const y = parseInt(catalogueYear, 10);
+  return SIZE_YEARS.includes(y) ? y : SIZE_YEARS[SIZE_YEARS.length - 1];
+}
+
+/**
+ * Standard tall-unit widths (mm) from the spec book for the room's product line; all lines when it is not set.
+ * `catalogueYear` picks the book (the room's price catalogue year); the newest loaded book when it is not set.
+ */
+export function bookTallWidths(productLine, catalogueYear) {
+  const year = bookYear(catalogueYear);
+  const STANDARD_WIDTHS_MM = STANDARD_WIDTHS_BY_YEAR[String(year)] || {};
+  const SIZE_SOURCE = SIZE_SOURCE_BY_YEAR[String(year)] || {};
   const p = String(productLine || '').toLowerCase().replace(/[\s-]+/g, '');
   let lines = [];
   if (p.includes('proline')) lines.push('proline');
@@ -82,6 +94,7 @@ export function bookTallWidths(productLine) {
     widths: [...set].filter((w) => w >= 250).sort((a, b) => a - b),
     label: known ? lines.map((l) => names[l]).join(' or ') : 'Pronorm',
     source: [...new Set(lines.map((l) => SIZE_SOURCE[l]).filter(Boolean))].join('; '),
+    year,
   };
 }
 
@@ -130,7 +143,8 @@ export function preflight({ job, room, revision, items, files, settings, lastSen
   }
 
   // Standard widths come from the Pronorm spec book (generated file), never from a hand-typed list.
-  const book = bookTallWidths(val('product_line'));
+  const book = bookTallWidths(val('product_line'), val('catalogue_year'));
+  const otherBooks = SIZE_YEARS.filter((y) => y !== book.year).map((y) => bookTallWidths(val('product_line'), y));
   const texts = [...items.map((it, i) => ({ where: `Change ${i + 1}`, text: it.instruction })), { where: 'Spec notes', text: val('notes') }, { where: 'Summary', text: revision.summary }];
   for (const t of texts) {
     for (const s of widthFindings(t.text, book.widths)) {
@@ -138,7 +152,9 @@ export function preflight({ job, room, revision, items, files, settings, lastSen
       const below = [...book.widths].reverse().find((w) => w < s.mm);
       const above = book.widths.find((w) => w > s.mm);
       const nearest = [below, above].filter(Boolean).map((w) => `${w} mm (${(w / 25.4).toFixed(2)} in)`).join(' and ');
+      const elsewhere = otherBooks.filter((o) => o.widths.includes(s.mm)).map((o) => o.year);
       add('warning', 'tall_width', `${t.where}: a tall unit ${s.raw} wide (${s.mm} mm) is not a standard ${book.label} tall width in the Pronorm spec book.`
+        + (elsewhere.length ? ` It is a standard width in the ${elsewhere.join(' and ')} spec book, and this room is set to price catalogue year ${book.year}: check which year the order will be entered in.` : '')
         + (nearest ? ` Nearest standard: ${nearest}.` : '')
         + ` Book widths: ${book.widths.join(', ')} mm (${book.source}). Not every tall unit comes in every width, so check the exact unit with the Kitchen Expert.`
         + (handleless ? ' With a handleless channel the nearest build is two narrower units with a vertical channel between them, or one wider opening on handles or push-to-open.' : ' Expect the nearest standard size, or a priced special.'));

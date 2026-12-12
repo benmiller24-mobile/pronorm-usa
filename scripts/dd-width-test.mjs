@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { preflight, bookTallWidths } from '../src/lib/design-desk-core.js';
 import { standardSizes } from '../netlify/lib/kx-engine.mjs';
 
-const check = (line, instruction, handle = 'Handles') => preflight({
-  job: {}, room: { id: 'r', room_type: 'kitchen', spec: { product_line: line, handle } },
+const check = (line, instruction, handle = 'Handles', catalogue_year = '') => preflight({
+  job: {}, room: { id: 'r', room_type: 'kitchen', spec: { product_line: line, handle, catalogue_year } },
   revision: { kind: 'revision', summary: '' }, items: [{ instruction, elevation: '1', position_no: '5' }], files: [], settings: { tall_widths_mm: [300, 450, 600] },
 }).filter((f) => f.code === 'tall_width');
 
@@ -21,7 +21,7 @@ let f = check('Y-Line', 'Make the tall pantry left of the wine fridge 36" wide',
 assert.equal(f.length, 1);
 assert.match(f[0].message, /36 in wide \(914 mm\) is not a standard Y-Line tall width in the Pronorm spec book/);
 assert.match(f[0].message, /Nearest standard: 900 mm \(35\.43 in\) and 1200 mm \(47\.24 in\)/);
-assert.match(f[0].message, /Y-line & X-line spec book 2026/);
+assert.match(f[0].message, /Y-line & X-line spec book 2027/); // no year on the room: the newest book decides
 assert.match(f[0].message, /vertical channel/);
 // widths the book lists pass, even though Kitchen Finder's email said only 300, 450 and 600
 assert.equal(check('Y-Line', 'Tall unit 900 mm wide for the ovens').length, 0);
@@ -39,3 +39,18 @@ assert.match(check('Other (see notes)', 'Tall pantry 36 in wide')[0].message, /s
 assert.equal(check('Y-Line', 'Tall unit 2208 mm high').length, 0);
 assert.equal(check('Y-Line', 'Base unit 914 mm wide').length, 0);
 console.log('Design Desk width checks passed.');
+
+// ── two sales years are loaded: the room's price catalogue year picks the book ──
+assert.equal(bookTallWidths('ProLine').year, 2027);
+assert.equal(bookTallWidths('ProLine', '2026').year, 2026);
+assert.equal(bookTallWidths('ProLine', 'nonsense').year, 2027);
+// the 2027 book adds a 1000 mm ProLine tall unit (multifunctional tall unit HMR 100); the 2026 book has none
+assert.ok(bookTallWidths('ProLine', '2027').widths.includes(1000) && !bookTallWidths('ProLine', '2026').widths.includes(1000));
+assert.equal(check('ProLine', 'Tall unit 1000 mm wide', 'Handles', '2027').length, 0);
+f = check('ProLine', 'Tall unit 1000 mm wide', 'Handles', '2026');
+assert.equal(f.length, 1);
+assert.match(f[0].message, /It is a standard width in the 2027 spec book, and this room is set to price catalogue year 2026/);
+assert.match(f[0].message, /Proline & Classicline spec book 2026/);
+// both years agree for Y-Line tall widths
+assert.deepEqual(bookTallWidths('Y-Line', '2026').widths, bookTallWidths('Y-Line', '2027').widths);
+console.log('Two-year width checks passed.');

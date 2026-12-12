@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Dealer } from '../../../lib/types';
-import { SPEC_FIELDS, ACTIONS, DELIVERABLES, ALERT_LABELS, preflight, revisionCost, revLabel, hoursUntil } from '../../../lib/design-desk-core.js';
-import { db, C, card, h1, h2, input, label, small, Btn, Field, Pill, fmtDate, fmtDateTime, fmtSize, money, toLocalInput, fromLocalInput, uploadDeskFile, openDeskFile, deskPath } from './deskUi';
+import { SPEC_FIELDS, ACTIONS, DELIVERABLES, ALERT_LABELS, preflight, revisionCost, revLabel, hoursUntil, quoteState } from '../../../lib/design-desk-core.js';
+import { db, C, card, h1, h2, input, label, small, Btn, Field, Pill, fmtDate, fmtDay, fmtDateTime, fmtSize, money, toLocalInput, fromLocalInput, uploadDeskFile, openDeskFile, deskPath } from './deskUi';
 
 interface Props { jobId: string; roomId?: string | null; dealer: Dealer; isAdmin: boolean; onNavigate: (p: string) => void }
 type Bundle = { job: any; dealerRow: any; rooms: any[]; revisions: any[]; items: any[]; files: any[]; messages: any[]; events: any[]; quotes: any[]; settings: any };
@@ -46,6 +46,17 @@ export default function DeskJob({ jobId, roomId, dealer, isAdmin, onNavigate }: 
   async function patchJob(patch: any) {
     const { error: e } = await db.from('dd_jobs').update(patch).eq('id', jobId);
     if (e) alert(e.message); else load();
+  }
+  // A step between the dealer and Pronorm USA: saved first (the database decides who may), then the other side is told.
+  async function step(status: string, kind?: string, record?: string) {
+    const { error: e } = await db.from('dd_jobs').update({ status }).eq('id', jobId);
+    if (e) { alert(e.message); return; }
+    if (record) await db.from('dd_messages').insert({ job_id: jobId, room_id: null, body: record });
+    if (kind) {
+      const note = await notifyStep(jobId, kind);
+      if (note) alert(note);
+    }
+    load();
   }
   async function ack(id: string) {
     const { error: e } = await db.from('dd_events').update({ acknowledged_at: new Date().toISOString(), acknowledged_by: dealer.id }).eq('id', id);
@@ -94,7 +105,7 @@ export default function DeskJob({ jobId, roomId, dealer, isAdmin, onNavigate }: 
           <p style={{ ...small, marginTop: '0.25rem' }}>Billed by Kitchen Finder to {b.dealerRow?.company_name || 'the dealer'}. Every billable request needs the dealer's approval before it is sent.</p>
           <input style={{ ...input, marginTop: '0.5rem' }} defaultValue={b.job.kf_order_refs} placeholder="Kitchen Finder order or invoice numbers" onBlur={(e) => { if (e.target.value !== b.job.kf_order_refs) patchJob({ kf_order_refs: e.target.value.trim() }); }} />
         </section>
-        <QuoteBox b={b} isAdmin={isAdmin} dealer={dealer} onChanged={load} onRequest={() => patchJob({ status: 'quote_requested' })} />
+        <QuoteBox b={b} isAdmin={isAdmin} dealer={dealer} onChanged={load} onStep={step} />
       </div>
 
       <div className="portal-detail-grid" style={{ display: 'grid', gridTemplateColumns: '230px minmax(0, 1fr)', gap: '1rem', marginTop: '1rem', alignItems: 'start' }}>
@@ -135,16 +146,39 @@ function AddRoom({ jobId, count, settings, onAdded }: { jobId: string; count: nu
   );
 }
 
-function QuoteBox({ b, isAdmin, dealer, onChanged, onRequest }: { b: Bundle; isAdmin: boolean; dealer: Dealer; onChanged: () => void; onRequest: () => void }) {
+/** Sends the notice for a step that was just saved. Returns a line to show when the other side was NOT emailed. */
+async function notifyStep(jobId: string, kind: string): Promise<string> {
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    const res = await fetch('/.netlify/functions/dd-notify', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` }, body: JSON.stringify({ job_id: jobId, kind }) });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.sent) return '';
+    return `Saved. ${data.note || data.error || 'The email notice could not be sent.'} Tell them directly.`;
+  } catch { return 'Saved, but the email notice could not be sent. Tell them directly.'; }
+}
+
+function QuoteBox({ b, isAdmin, dealer, onChanged, onStep }: { b: Bundle; isAdmin: boolean; dealer: Dealer; onChanged: () => void; onStep: (status: string, kind?: string, record?: string) => void }) {
   const q = b.quotes[0];
+  const qs = quoteState(b.job, q).state;
   const [f, setF] = useState({ amount: '', freight: '', notes: '', valid: '' });
   const [open, setOpen] = useState(false);
+  const basis = q ? (q.based_on || []).filter((x: any) => x.rev).map((x: any) => `${x.unit ? x.unit + ' ' : ''}${x.room} ${x.rev}`).join(', ') : '';
+  const notApproved = b.rooms.filter((r) => r.status !== 'approved').length;
   async function lock() {
     const amount = Number(f.amount);
     if (!Number.isFinite(amount) || amount <= 0) return alert('Enter the dealer price in dollars.');
     const basedOn = b.rooms.map((r) => { const v = b.revisions.find((x) => x.room_id === r.id && x.status === 'delivered'); return { room: r.name, unit: r.unit_label, rev: v ? revLabel(r, v.rev_no) : null }; });
     const { error } = await db.from('dd_quotes').insert({ job_id: b.job.id, amount_usd: amount, freight_usd: f.freight === '' ? null : Number(f.freight), notes: f.notes.trim(), valid_until: f.valid || null, based_on: basedOn, locked_by: dealer.id });
-    if (error) alert(error.message); else { setOpen(false); onChanged(); }
+    if (error) { alert(error.message); return; }
+    setOpen(false);
+    const note = await notifyStep(b.job.id, 'quote_locked');
+    if (note) alert(note);
+    onChanged();
+  }
+  function order() {
+    if (!q) return;
+    if (!confirm(`Order ${b.job.name} at ${money(q.amount_usd)}?\n\nPronorm USA enters the order from ${basis || 'the delivered revisions'}. Changes after this point are a new request.`)) return;
+    onStep('ordered', 'ordered', `Order placed at the locked price of ${money(q.amount_usd)}${basis ? `, based on ${basis}` : ''}.`);
   }
   return (
     <section style={{ ...card, marginBottom: 0 }} aria-label="Locked quote">
@@ -152,12 +186,27 @@ function QuoteBox({ b, isAdmin, dealer, onChanged, onRequest }: { b: Bundle; isA
       {q ? (
         <>
           <p style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '1.7rem', color: C.ink, lineHeight: 1.1 }}>{money(q.amount_usd)}</p>
-          <p style={small}>{q.freight_usd != null ? `Freight estimate ${money(q.freight_usd)}. ` : ''}Locked {fmtDate(q.locked_at)}{q.valid_until ? `, valid to ${fmtDate(q.valid_until)}` : ''}.{q.notes ? ` ${q.notes}` : ''}</p>
-          <p style={{ ...small, marginTop: '0.2rem' }}>Based on {(q.based_on || []).filter((x: any) => x.rev).map((x: any) => `${x.unit ? x.unit + ' ' : ''}${x.room} ${x.rev}`).join(', ') || 'the delivered revisions'}.</p>
+          <p style={small}>{q.freight_usd != null ? `Freight estimate ${money(q.freight_usd)}. ` : ''}Locked {fmtDate(q.locked_at)}{q.valid_until ? `, valid to ${fmtDay(q.valid_until)}` : ''}.{q.notes ? ` ${q.notes}` : ''}</p>
+          <p style={{ ...small, marginTop: '0.2rem' }}>Based on {basis || 'the delivered revisions'}.</p>
         </>
       ) : <p style={small}>No locked quote yet. Kitchen Finder's totals are Pronorm list prices, not what you pay.</p>}
-      {!isAdmin && b.job.status === 'open' && <Btn kind="ghost" onClick={onRequest} style={{ marginTop: '0.6rem' }}>Request locked quote</Btn>}
-      {isAdmin && !open && <Btn kind="ghost" onClick={() => setOpen(true)} style={{ marginTop: '0.6rem' }}>{q ? 'Lock a new quote' : 'Lock quote'}</Btn>}
+
+      {qs === 'requested' && <p style={{ ...small, marginTop: '0.5rem', color: C.ink }}>Locked quote requested. {isAdmin ? 'Lock the dealer price below.' : 'Pronorm USA has been alerted.'}</p>}
+      {qs === 'expired' && <p role="status" style={{ ...small, marginTop: '0.5rem', color: C.red }}>This price ran out on {fmtDay(q.valid_until)}. {isAdmin ? 'Lock a new quote before the dealer can order.' : 'Ask for a new locked quote before ordering.'}</p>}
+      {qs === 'ordered' && <p role="status" style={{ ...small, marginTop: '0.5rem', color: C.green }}>Ordered at this price. {isAdmin ? 'Enter the order with Pronorm from exactly these revisions, then create it under Orders.' : 'Pronorm USA has the order. You will find it under Orders once it is entered, with payment and tracking.'}</p>}
+      {qs === 'lost' && <p style={{ ...small, marginTop: '0.5rem' }}>Marked as not going ahead.</p>}
+
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.6rem' }}>
+        {!isAdmin && qs === 'locked' && <Btn onClick={order}>Order at this price</Btn>}
+        {!isAdmin && qs === 'locked' && <Btn kind="quiet" onClick={() => { if (confirm('Mark this job as not going ahead?')) onStep('lost', 'lost', 'Marked as not going ahead.'); }}>Not going ahead</Btn>}
+        {!isAdmin && (qs === 'none' || qs === 'expired') && (
+          <Btn kind="ghost" onClick={() => { if (notApproved && !confirm(`${notApproved} room${notApproved === 1 ? ' is' : 's are'} not approved yet. Pronorm USA prices what is approved. Ask for the quote anyway?`)) return; onStep('quote_requested', 'quote_requested'); }}>
+            {qs === 'expired' ? 'Request a new locked quote' : 'Request locked quote'}
+          </Btn>
+        )}
+        {(qs === 'lost' || (isAdmin && qs === 'ordered')) && <Btn kind="quiet" onClick={() => onStep(q && qs === 'ordered' ? 'quote_locked' : 'open')}>Reopen</Btn>}
+        {isAdmin && !open && qs !== 'ordered' && <Btn kind="ghost" onClick={() => setOpen(true)}>{q ? 'Lock a new quote' : 'Lock quote'}</Btn>}
+      </div>
       {isAdmin && open && (
         <div style={{ marginTop: '0.6rem' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 0.6rem' }}>

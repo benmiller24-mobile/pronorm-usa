@@ -3,6 +3,7 @@
 // job, and nothing about dealer pricing or locked quotes is ever returned.
 import { createClient } from '@supabase/supabase-js';
 import { createHash, randomUUID } from 'node:crypto';
+import { notifyKitchenFinderActed } from '../lib/dd-mail.mjs';
 
 const BUCKET = 'design-desk';
 const json = (statusCode, body) => ({
@@ -80,7 +81,7 @@ export const handler = async function (event) {
       case 'answer_item': {
         if (!isUuid(body.item_id)) return json(400, { error: 'Missing item.' });
         if (!['open', 'done', 'cannot', 'question'].includes(body.kf_status)) return json(400, { error: 'Unknown answer.' });
-        const { data: item } = await admin.from('dd_change_items').select('id, revision_id').eq('id', body.item_id).maybeSingle();
+        const { data: item } = await admin.from('dd_change_items').select('id, revision_id, seq, elevation, position_no, instruction, kf_status, kf_reply').eq('id', body.item_id).maybeSingle();
         const owned = item && await revisionInJob(item.revision_id);
         if (!owned) return json(404, { error: 'Item not found.' });
         if (owned.rev.status === 'draft') return json(409, { error: 'This change has not been sent yet.' });
@@ -88,6 +89,11 @@ export const handler = async function (event) {
         if (['cannot', 'question'].includes(body.kf_status) && !reply) return json(400, { error: 'Say why, or what you need to know.' });
         const { error } = await admin.from('dd_change_items').update({ kf_status: body.kf_status, kf_reply: reply }).eq('id', item.id);
         if (error) throw error;
+        // A question or a "cannot" stops the work until the dealer answers, so the dealer and Pronorm USA hear at once
+        // (once per answer: saving the same answer again sends nothing).
+        if (['cannot', 'question'].includes(body.kf_status) && (item.kf_status !== body.kf_status || (item.kf_reply || '') !== reply)) {
+          await notifyKitchenFinderActed(admin, event, { kind: body.kf_status, jobId, room: owned.room, revision: owned.rev, item: { ...item, kf_status: body.kf_status, kf_reply: reply }, who });
+        }
         return json(200, { ok: true });
       }
       case 'message': {
@@ -97,6 +103,7 @@ export const handler = async function (event) {
         if (body.room_id && !room) return json(404, { error: 'Room not found.' });
         const { error } = await admin.from('dd_messages').insert({ job_id: jobId, room_id: room?.id || null, author_role: 'kf', author_name: who, via: 'link', body: text });
         if (error) throw error;
+        await notifyKitchenFinderActed(admin, event, { kind: 'message', jobId, room, message: text, who });
         return json(200, { ok: true });
       }
       case 'upload_url': {
@@ -150,11 +157,13 @@ export const handler = async function (event) {
         if (!Number.isInteger(year) || year < 2020 || year > 2100) return json(400, { error: 'Give the price catalogue year used.' });
         const pkg = clip(body.kf_package_no, 20);
         if (pkg && pkg !== owned.room.kf_package_no) await admin.from('dd_rooms').update({ kf_package_no: pkg }).eq('id', owned.room.id);
-        const { error } = await admin.from('dd_revisions').update({
+        const delivered = {
           status: 'delivered', delivered_at: new Date().toISOString(), list_total: total, list_currency: total === null ? '' : currency,
           catalogue_year: year, kf_notes: clip(body.kf_notes, 6000),
-        }).eq('id', owned.rev.id).eq('status', 'sent');
+        };
+        const { error } = await admin.from('dd_revisions').update(delivered).eq('id', owned.rev.id).eq('status', 'sent');
         if (error) throw error;
+        await notifyKitchenFinderActed(admin, event, { kind: 'delivered', jobId, room: { ...owned.room, kf_package_no: pkg || owned.room.kf_package_no }, revision: { ...owned.rev, ...delivered }, who });
         return json(200, { ok: true });
       }
       default:

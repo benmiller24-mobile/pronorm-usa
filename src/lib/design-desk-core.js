@@ -4,9 +4,12 @@ import { STANDARD_WIDTHS_BY_YEAR, SIZE_SOURCE_BY_YEAR, SIZE_YEARS } from './pron
 // functions both import this file, so the pre-flight check a dealer sees is the
 // same one the server enforces before anything goes to Kitchen Finder.
 
+// Price catalogue years Pronorm USA still quotes from. 2026 is closed: every room is priced from 2027.
+export const PRICE_YEARS = ['2027'];
+
 export const SPEC_FIELDS = [
   { key: 'product_line', label: 'Product line', type: 'select', required: true, options: ['ProLine', 'X-Line', 'Y-Line', 'ProLine + Y-Line', 'Other (see notes)'] },
-  { key: 'catalogue_year', label: 'Price catalogue year', type: 'select', required: true, options: ['2026', '2027'] },
+  { key: 'catalogue_year', label: 'Price catalogue year', type: 'select', required: true, options: PRICE_YEARS },
   { key: 'front_main', label: 'Main front finish', type: 'text', required: true, placeholder: 'e.g. Walnut Light laminate' },
   { key: 'front_main_pp', label: 'Main front price point', type: 'text', placeholder: 'e.g. 1' },
   { key: 'front_accent', label: 'Accent finish', type: 'text', placeholder: 'Leave blank if one finish throughout' },
@@ -128,6 +131,9 @@ export function preflight({ job, room, revision, items, files, settings, lastSen
   const val = (k) => String(spec[k] ?? '').trim();
 
   for (const f of SPEC_FIELDS) if (f.required && !val(f.key)) add('error', `spec_${f.key}`, `Spec sheet: "${f.label}" is not set.`);
+  if (val('catalogue_year') && !PRICE_YEARS.includes(val('catalogue_year'))) {
+    add('error', 'catalogue_year_closed', `Spec sheet: the price catalogue year is ${val('catalogue_year')}. Pronorm USA prices from the ${PRICE_YEARS.join(' or ')} catalogue only: change it before sending.`);
+  }
   if (val('front_accent') && !val('front_accent_where')) add('error', 'accent_where', `Spec sheet: say exactly where "${val('front_accent')}" goes. Everything else is drawn in "${val('front_main') || 'the main finish'}".`);
   if (val('handle').startsWith('Mixed') && !val('handle_detail')) add('error', 'handle_detail', 'Spec sheet: opening is "Mixed", so describe which units get which.');
 
@@ -144,7 +150,8 @@ export function preflight({ job, room, revision, items, files, settings, lastSen
 
   // Standard widths come from the Pronorm spec book (generated file), never from a hand-typed list.
   const book = bookTallWidths(val('product_line'), val('catalogue_year'));
-  const otherBooks = SIZE_YEARS.filter((y) => y !== book.year).map((y) => bookTallWidths(val('product_line'), y));
+  // a width that is standard only in another year's book is worth a hint only while that year is still quoted
+  const otherBooks = SIZE_YEARS.filter((y) => y !== book.year && PRICE_YEARS.includes(String(y))).map((y) => bookTallWidths(val('product_line'), y));
   const texts = [...items.map((it, i) => ({ where: `Change ${i + 1}`, text: it.instruction })), { where: 'Spec notes', text: val('notes') }, { where: 'Summary', text: revision.summary }];
   for (const t of texts) {
     for (const s of widthFindings(t.text, book.widths)) {
@@ -218,4 +225,125 @@ export function buildBrief({ job, dealerName, requesterName, room, revision, ite
   if (link) { L.push('Open the job, download files, answer each item and upload your package here:'); L.push(link); L.push(''); }
   L.push('Replying to this email still works. Answers given at the link reach the dealer and Pronorm USA at the same time.');
   return L.join('\n');
+}
+
+/* ── After Kitchen Finder delivers: quote and order ── */
+
+/**
+ * Where a job stands between quote and order, for the person looking at it.
+ *   state: 'none' | 'requested' | 'locked' | 'expired' | 'ordered' | 'lost' | 'archived'
+ * A locked quote counts as expired from the day after its "valid until" date.
+ */
+export function quoteState(job, quote, now = Date.now()) {
+  const status = job?.status || 'open';
+  if (status === 'ordered' || status === 'lost' || status === 'archived') return { state: status, quote: quote || null };
+  if (status === 'quote_requested') return { state: 'requested', quote: quote || null };
+  if (!quote) return { state: 'none', quote: null };
+  if (quote.valid_until) {
+    const end = new Date(`${String(quote.valid_until).slice(0, 10)}T23:59:59`).getTime();
+    if (Number.isFinite(end) && end < now) return { state: 'expired', quote };
+  }
+  return { state: 'locked', quote };
+}
+
+const usd = (n) => (n == null || n === '' ? '' : `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const roomName = (room) => (room ? `${room.unit_label ? room.unit_label + ' ' : ''}${room.name}` : '');
+
+/**
+ * The email that tells the dealer and Pronorm USA what Kitchen Finder just did at its link.
+ * kind: 'delivered' | 'question' | 'cannot' | 'message'. Returns { subject, text }.
+ * It never carries the dealer's price or a locked quote: Kitchen Finder's totals are Pronorm list prices.
+ */
+export function kfUpdateEmail({ kind, job, room, revision, items = [], previous = null, item = null, message = '', who = 'Kitchen Finder', settings = null, link = '' }) {
+  const rev = revision ? revLabel(room, revision.rev_no) : '';
+  const where = [roomName(room), job?.name].filter(Boolean).join(', ');
+  const L = [];
+  let subject;
+  const itemLine = (it) => {
+    const at = [it.elevation && `Elevation ${it.elevation}`, it.position_no && `Pos ${it.position_no}`].filter(Boolean).join(' · ');
+    return `  ${it.seq}. ${at ? `[${at}] ` : ''}${String(it.instruction || '').trim()}\n     ${String(it.kf_status || '').toUpperCase()}${it.kf_reply ? `: ${String(it.kf_reply).trim()}` : ''}`;
+  };
+  if (kind === 'delivered') {
+    const done = items.filter((i) => i.kf_status === 'done').length;
+    const open = items.filter((i) => i.kf_status === 'cannot' || i.kf_status === 'question');
+    subject = `Kitchen Finder delivered ${rev} - ${where}`;
+    L.push(`${who} delivered ${rev} for ${where}.`);
+    if (items.length) {
+      L.push('');
+      L.push(`Changes: ${done} of ${items.length} done${open.length ? `, ${open.length} need your attention:` : '.'}`);
+      open.forEach((it) => L.push(itemLine(it)));
+    }
+    if (revision.list_total != null && revision.list_total !== '') {
+      L.push('');
+      L.push(`List total: ${revision.list_currency || ''} ${Number(revision.list_total).toLocaleString('en-US')} (Pronorm list price, not the dealer's price).`);
+      if (previous && previous.list_total && previous.list_currency === revision.list_currency) {
+        const pct = ((Number(revision.list_total) - Number(previous.list_total)) / Number(previous.list_total)) * 100;
+        const jump = settings?.price_jump_pct ?? 5;
+        L.push(`Previous revision: ${previous.list_currency} ${Number(previous.list_total).toLocaleString('en-US')}, so ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%.${Math.abs(pct) >= jump ? ' CHECK THIS CHANGE before it reaches the client.' : ''}`);
+      } else if (previous && previous.list_total && previous.list_currency !== revision.list_currency) {
+        L.push(`The currency changed from ${previous.list_currency} to ${revision.list_currency}: the totals cannot be compared.`);
+      }
+    }
+    const wanted = String(room?.spec?.catalogue_year || '').trim();
+    if (revision.catalogue_year && wanted && String(revision.catalogue_year) !== wanted) {
+      L.push('');
+      L.push(`CATALOGUE YEAR: Kitchen Finder priced this from the ${revision.catalogue_year} catalogue. The room is set to ${wanted}. Ask for it to be re-priced before using the total.`);
+    }
+    if (revision.kf_notes && String(revision.kf_notes).trim()) { L.push(''); L.push(`Kitchen Finder's notes: ${String(revision.kf_notes).trim()}`); }
+    L.push('');
+    L.push('Next: open the job, check each change against the drawings, then approve the room or start a revision.');
+  } else if (kind === 'question' || kind === 'cannot') {
+    subject = kind === 'question' ? `Kitchen Finder has a question - ${rev} - ${where}` : `Kitchen Finder cannot do a change - ${rev} - ${where}`;
+    L.push(kind === 'question' ? `${who} needs an answer before ${rev} for ${where} can be finished:` : `${who} cannot do one of the changes in ${rev} for ${where}:`);
+    L.push('');
+    if (item) L.push(itemLine(item));
+    L.push('');
+    L.push(kind === 'question' ? 'Next: answer in the job thread. Work on this item waits for you.' : 'Next: decide whether to drop the change or ask for it another way, and say so in the job thread.');
+  } else {
+    subject = `Message from Kitchen Finder - ${where}`;
+    L.push(`${who} wrote about ${where}:`);
+    L.push('');
+    L.push(String(message || '').trim());
+  }
+  if (link) { L.push(''); L.push(`Open the job: ${link}`); }
+  return { subject: subject.slice(0, 180), text: L.join('\n') };
+}
+
+/**
+ * The email for a step between the dealer and Pronorm USA.
+ * kind: 'quote_requested' | 'quote_locked' | 'ordered' | 'lost'. Returns { subject, text, to: 'pronorm' | 'dealer' }.
+ */
+export function deskStepEmail({ kind, job, dealerName = '', byName = '', quote = null, rooms = [], link = '' }) {
+  const L = [];
+  const by = byName ? `${byName} (${dealerName})` : dealerName || 'The dealer';
+  const basis = (quote?.based_on || []).filter((x) => x.rev).map((x) => `${x.unit ? x.unit + ' ' : ''}${x.room} ${x.rev}`).join(', ');
+  let subject; let to = 'pronorm';
+  if (kind === 'quote_requested') {
+    subject = `Locked quote requested - ${job.name} - ${dealerName}`;
+    L.push(`${by} asks for a locked quote on ${job.name}.`);
+    const waiting = rooms.filter((r) => r.status !== 'approved').map(roomName);
+    L.push(waiting.length ? `Rooms not approved yet: ${waiting.join(', ')}.` : `All ${rooms.length} room${rooms.length === 1 ? ' is' : 's are'} approved.`);
+    L.push('');
+    L.push('Next: open the job and lock the dealer price.');
+  } else if (kind === 'quote_locked') {
+    to = 'dealer';
+    subject = `Your price is locked - ${job.name}`;
+    L.push(`Pronorm USA locked your price for ${job.name}: ${usd(quote?.amount_usd)}${quote?.freight_usd != null ? `, freight estimate ${usd(quote.freight_usd)}` : ''}.`);
+    if (quote?.valid_until) L.push(`Valid until ${String(quote.valid_until).slice(0, 10)}.`);
+    if (basis) L.push(`Based on ${basis}.`);
+    if (quote?.notes) L.push(String(quote.notes).trim());
+    L.push('');
+    L.push('Next: open the job and choose "Order at this price", or tell us what should change.');
+  } else if (kind === 'ordered') {
+    subject = `ORDER - ${job.name} - ${dealerName} - ${usd(quote?.amount_usd)}`;
+    L.push(`${by} orders ${job.name} at the locked price of ${usd(quote?.amount_usd)}${quote?.freight_usd != null ? ` (freight estimate ${usd(quote.freight_usd)})` : ''}.`);
+    if (basis) L.push(`Based on ${basis}.`);
+    L.push('');
+    L.push('Next: enter the order with Pronorm from exactly these revisions, then create it under Orders in the portal.');
+  } else {
+    subject = `Not going ahead - ${job.name} - ${dealerName}`;
+    L.push(`${by} is not going ahead with ${job.name}.`);
+  }
+  if (link) { L.push(''); L.push(`Open the job: ${link}`); }
+  return { subject: subject.slice(0, 180), text: L.join('\n'), to };
 }

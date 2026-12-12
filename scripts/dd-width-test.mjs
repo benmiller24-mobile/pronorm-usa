@@ -50,10 +50,12 @@ assert.equal(bookTallWidths('ProLine', 'nonsense').year, 2027);
 // the 2027 book adds a 1000 mm ProLine tall unit (multifunctional tall unit HMR 100); the 2026 book has none
 assert.ok(bookTallWidths('ProLine', '2027').widths.includes(1000) && !bookTallWidths('ProLine', '2026').widths.includes(1000));
 assert.equal(check('ProLine', 'Tall unit 1000 mm wide', 'Handles', '2027').length, 0);
+// a room still set to the closed 2026 catalogue is checked against the 2026 book (1000 mm is not in it) ...
 f = check('ProLine', 'Tall unit 1000 mm wide', 'Handles', '2026');
 assert.equal(f.length, 1);
-assert.match(f[0].message, /It is a standard width in the 2027 spec book, and this room is set to price catalogue year 2026/);
 assert.match(f[0].message, /Proline & Classicline spec book 2026/);
+// ... and is told the width is standard in the 2027 book, the one year still quoted
+assert.match(f[0].message, /It is a standard width in the 2027 spec book, and this room is set to price catalogue year 2026/);
 // both years agree for Y-Line tall widths
 assert.deepEqual(bookTallWidths('Y-Line', '2026').widths, bookTallWidths('Y-Line', '2027').widths);
 console.log('Two-year width checks passed.');

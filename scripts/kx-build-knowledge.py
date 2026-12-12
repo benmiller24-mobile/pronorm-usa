@@ -19,11 +19,15 @@ download folder and emails. The older brochures are read from public/downloads/.
 Two sales years can be loaded at once for the changeover (Pronorm's books switch on
 1 January). Books of the same family ('pc', 'yx', 'lv') are editions of one another:
 the answer function prefers the newest and stops using an older edition once the
-newer one's sales year has started. The item list (public/data/pricing-catalog.json)
-belongs to the older year; every item is checked against the newer book's text
-(still listed / not listed any more) and order numbers that appear only in the newer
-book are added from its pages. When the price-book data itself is rebuilt from the
-new books, set NEXT_YEAR to None and drop the old books from SOURCES.
+newer one's sales year has started.
+
+The item list comes from the yearly price lists that scripts/build-pricebook.py reads
+from the same books by position on the page (data/pricebook/<year>/, kept out of this
+public repository because they hold list prices): order number, category, width,
+height, description and page, never a price. An item is marked with the sales years
+whose book lists it. Without those lists the script falls back to the first list the
+portal shipped (public/data/pricing-catalog.json) checked against the newer book's text.
+When a sales year ends, drop its books from SOURCES and move BASE_YEAR / NEXT_YEAR on.
 
 Prices are removed on purpose. The expert never quotes a price: list prices
 change with the catalogue year, and locked quotes come from Pronorm USA.
@@ -424,7 +428,8 @@ def align_next_year(catalog, raw):
     return summary
 
 
-def build_catalog(raw):
+def _catalog_from_first_list(raw):
+    """Fallback when no yearly price list has been built: the first list the portal shipped, checked against the newer book's text."""
     with open(os.path.join(ROOT, 'public', 'data', 'pricing-catalog.json')) as f:
         data = json.load(f)
     lines = list(data.keys())
@@ -451,6 +456,63 @@ def build_catalog(raw):
     changes = align_next_year(catalog, raw)
     if changes:
         catalog.update({'next_year': NEXT_YEAR, 'line_source_next': LINE_SOURCE_NEXT, 'changes': changes})
+    return catalog, changes
+
+
+def _yearly_items(year):
+    """(line, order number) -> (category, carcase height, row) from the year's price list built by scripts/build-pricebook.py."""
+    path = os.path.join(ROOT, 'data', 'pricebook', str(year), 'pricing-catalog.json') if year else None
+    if not path or not os.path.exists(path):
+        return None
+    out = {}
+    for line, cats in json.load(open(path)).items():
+        for cat, groups in cats.items():
+            for height, rows in groups.items():
+                for r in rows:
+                    out.setdefault((line, r['s']), (cat, int(height) if str(height).isdigit() else 0, r))
+    return out
+
+
+def _catalog_from_yearly_lists(base, nxt):
+    """The item list from the two yearly price lists: no prices, and for every item which year's book lists it.
+    Fields: order number, line, category, width cm, carcase height mm, description, BASE_YEAR page, door,
+    NEXT_YEAR page (0 = not in that book), 1 when new in the NEXT_YEAR book."""
+    lines = [l for l in ('proline', 'y-line', 'x-line', 'living') if any(k[0] == l for k in list(base) + list(nxt or {}))]
+    cats, items = [], []
+    stats = collections.defaultdict(collections.Counter)
+    keys = list(base) + [k for k in (nxt or {}) if k not in base]
+    for key in keys:
+        b, n = base.get(key), (nxt or {}).get(key)
+        cat, height, row = n or b
+        if cat not in cats:
+            cats.append(cat)
+        desc = (row.get('d') or '').strip()
+        if row.get('chk'):
+            desc = f"{desc} [{row['chk']}]".strip()
+        w = row.get('w')
+        items.append([key[1], lines.index(key[0]), cats.index(cat), w if isinstance(w, (int, float)) else None, height, desc[:240],
+                      b[2].get('pg') if b else None, row.get('dr') or '',
+                      (n[2].get('pg') or 0) if n else (0 if nxt is not None else None), 0 if b else 1])
+        stats[key[0]]['kept' if b and n else 'gone' if b else 'new'] += 1
+    catalog = {'lines': lines, 'categories': cats, 'line_source': LINE_SOURCE, 'base_year': BASE_YEAR, 'items': items}
+    if nxt is not None:
+        changes = {l: {k: stats[l][k] for k in ('kept', 'gone', 'new')} | {'unchecked': 0} for l in lines}
+        catalog.update({'next_year': NEXT_YEAR, 'line_source_next': LINE_SOURCE_NEXT, 'changes': changes})
+        for l in lines:
+            print(f'  {l}: {changes[l]}')
+    return catalog
+
+
+def build_catalog(raw):
+    base, nxt = _yearly_items(BASE_YEAR), _yearly_items(NEXT_YEAR)
+    if base:
+        # The yearly price lists are read from the books by position (scripts/build-pricebook.py): use them.
+        print(f'  item list from the {BASE_YEAR}' + (f' and {NEXT_YEAR}' if nxt else '') + ' price lists')
+        catalog = _catalog_from_yearly_lists(base, nxt)
+        items, lines, cats, changes = catalog['items'], catalog['lines'], catalog['categories'], catalog.get('changes')
+    else:
+        catalog, changes = _catalog_from_first_list(raw)
+        items, lines, cats = catalog['items'], catalog['lines'], catalog['categories']
     # standard sizes per line and category, for each sales year the list covers
     def table(keep):
         out = {}
@@ -478,7 +540,10 @@ def build_catalog(raw):
 
 
 def build_special():
-    with open(os.path.join(ROOT, 'public', 'data', 'special-constructions.json')) as f:
+    # the newest yearly list when it has been built, else the first list the portal shipped
+    candidates = [os.path.join(ROOT, 'data', 'pricebook', str(y), 'special-constructions.json') for y in (NEXT_YEAR, BASE_YEAR) if y]
+    path = next((c for c in candidates if os.path.exists(c)), os.path.join(ROOT, 'public', 'data', 'special-constructions.json'))
+    with open(path) as f:
         data = json.load(f)
     out = []
     for line, cats in data.items():

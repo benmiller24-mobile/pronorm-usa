@@ -11,7 +11,8 @@ const check = (line, instruction, handle = 'Handles', catalogue_year = '') => pr
 
 // the generated list matches the book data the Expert uses
 for (const [name, key] of [['Y-Line', 'y-line'], ['X-Line', 'x-line']]) {
-  assert.deepEqual(bookTallWidths(name).widths, standardSizes({ line: key, category: 'Tall units' })[0].widths_cm.map((w) => w * 10));
+  // (the pre-flight check ignores tall-category items narrower than 250 mm: those are fillers and pull-outs, not cabinets)
+  assert.deepEqual(bookTallWidths(name).widths, standardSizes({ line: key, category: 'Tall units' })[0].widths_cm.map((w) => Math.round(w * 10)).filter((w) => w >= 250));
 }
 assert.deepEqual(bookTallWidths('Y-Line').widths, [300, 450, 550, 600, 750, 900, 1200]);
 assert.ok(bookTallWidths('ProLine').widths.includes(800) && !bookTallWidths('Y-Line').widths.includes(800));
@@ -29,8 +30,10 @@ assert.equal(check('Y-Line', 'Tall larder 750 mm').length, 0);
 assert.equal(check('ProLine', 'Tall unit 800 mm wide').length, 0);
 // and the same width is flagged in a line whose book does not list it
 assert.equal(check('Y-Line', 'Tall unit 800 mm wide').length, 1);
-assert.equal(check('X-Line', 'Pantry 1200 mm wide').length, 1);
-assert.match(check('X-Line', 'Pantry 1200 mm wide')[0].message, /Nearest standard: 900 mm/);
+assert.equal(check('X-Line', 'Pantry 1000 mm wide').length, 1);
+assert.match(check('X-Line', 'Pantry 1000 mm wide')[0].message, /Nearest standard: 900 mm \(35\.43 in\) and 1200 mm/);
+// X-line does have 750 and 1200 mm tall units (HX 75-..., HX 120-...): the first price list had filed them under Y-line
+assert.equal(check('X-Line', 'Pantry 1200 mm wide').length, 0);
 // two lines in one room: either line's widths are accepted; no line set: any line's widths are accepted
 assert.equal(check('ProLine + Y-Line', 'Tall unit 800 mm wide').length, 0);
 assert.equal(check('', 'Tall unit 800 mm wide').length, 0);

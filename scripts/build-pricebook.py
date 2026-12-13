@@ -47,14 +47,16 @@ BOOKS = {
     2027: {'pc': 'Proline-Classic-Spec-Book-2027.pdf', 'yx': 'Y-line-X-line-Spec-Book-2027.pdf', 'lv': 'Living-Spec-Book-2027.pdf'},
 }
 # Section titles -> categories, in the order the first price list used. First match wins.
-CATS = ['Base units', 'Wall units', 'Tall units', 'Wall shelf units', 'Countertop units', 'Tall shelf units', 'Sliding door',
+# First match in the page title wins. 'Top-mounted units' stands before 'Handle': their pages are titled
+# "Top-mounted units / vertical handle configuration" and are units, not handles.
+CATS = ['Base units', 'Wall units', 'Tall units', 'Wall shelf units', 'Countertop units', 'Top-mounted units', 'Tall shelf units', 'Sliding door',
         'Utility room', 'Wardrobe', 'Dressing room', 'Single parts', 'Front material', 'Panel', 'Processing possibilities',
         'Worktop', 'Bridging panels', 'Merchandise', 'Spare parts', 'Fronts', 'Wall recess', 'Living sets', 'Accessories',
         'Extractor hoods', 'Handle', 'Plinth', 'Lighting', 'Cornice', 'Shelves', 'Shelf', 'C-Profiles', 'Filler']
 CAT_NAMES = {'Panel': 'Panels', 'Worktop': 'Worktops', 'Wall recess': 'Wall recess panels', 'Handle': 'Handles', 'Plinth': 'Plinths',
              'Shelf': 'Shelves', 'Filler': 'Filler panels', 'Front material': 'Front material', 'Wardrobe': 'Wardrobe'}
 SC_TITLE = 'Special constructions'
-UNIT_CATS = ('Base units', 'Wall units', 'Tall units', 'Tall shelf units', 'Countertop units', 'Wardrobe', 'Sliding door',
+UNIT_CATS = ('Base units', 'Wall units', 'Tall units', 'Tall shelf units', 'Countertop units', 'Top-mounted units', 'Wardrobe', 'Sliding door',
              'Utility room', 'Wall shelf units', 'Dressing room')
 PG_ORDER = ['N', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
 

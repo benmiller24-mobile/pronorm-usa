@@ -87,10 +87,10 @@ LINE_SOURCE = {'proline': 'pc25', 'y-line': 'yx25', 'x-line': 'yx25', 'living': 
 # The newer books the item list is checked against. Set NEXT_YEAR to None once the data file itself is rebuilt from them.
 NEXT_YEAR = 2027
 LINE_SOURCE_NEXT = {'proline': 'pc27', 'y-line': 'yx27', 'x-line': 'yx27', 'living': 'lv27'}
-UNIT_CATEGORIES = ('Base units', 'Wall units', 'Tall units', 'Tall shelf units', 'Wardrobe', 'Countertop units')
+UNIT_CATEGORIES = ('Base units', 'Wall units', 'Tall units', 'Tall shelf units', 'Wardrobe', 'Countertop units', 'Top-mounted units')
 # Section titles of the book pages -> the categories the item list uses. First match wins.
 CATEGORY_WORDS = [('tall shelf', 'Tall shelf units'), ('wardrobe', 'Wardrobe'), ('tall unit', 'Tall units'), ('wall shelf', 'Wall units'),
-                  ('wall unit', 'Wall units'), ('countertop', 'Countertop units'), ('base unit', 'Base units'), ('sliding door', 'Sliding door'),
+                  ('wall unit', 'Wall units'), ('countertop', 'Countertop units'), ('top-mounted', 'Top-mounted units'), ('base unit', 'Base units'), ('sliding door', 'Sliding door'),
                   ('utility', 'Utility room'), ('dressing', 'Dressing room'), ('worktop', 'Worktops'), ('panel', 'Panel-'), ('spare part', 'Spare parts')]
 
 SKU = re.compile(r'\b[A-Z]{1,8}(?:/[A-Z]{1,3})?\s?\d{2,4}-\d{2,4}')

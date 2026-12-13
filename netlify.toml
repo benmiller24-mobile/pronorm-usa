@@ -10,11 +10,7 @@
 [functions."kx-ask"]
   included_files = ["netlify/kx-data/**"]
 
-[[redirects]]
-  from = "/.netlify/functions/*"
-  to = "/.netlify/functions/:splat"
-  status = 200
-  force = true
+# Netlify serves /.netlify/functions/* itself, ahead of the rules below; a redirect rule may not name that path.
 
 # --- 301 Redirects for broken links (audit fix) ---
 

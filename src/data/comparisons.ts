@@ -79,7 +79,7 @@ export const comparisons: Comparison[] = [
       'A specific Leicht door program or finish is what you have fallen for.',
     ],
     faqs: [
-      { q: 'Is Pronorm cheaper than Leicht?', a: 'Neither brand publishes a US price list, and the final number depends on the plan, fronts, and appliances. Typical installed Pronorm kitchens run $40,000 to $150,000+. The only reliable comparison is to have the same floor plan quoted in writing by a Pronorm showroom and a Leicht showroom.' },
+      { q: 'Does Pronorm cost less than Leicht?', a: 'Neither brand publishes a US price list, and the final number depends on the plan, fronts, and appliances. Typical installed Pronorm kitchens run $40,000 to $150,000+. The only reliable comparison is to have the same floor plan quoted in writing by a Pronorm showroom and a Leicht showroom.' },
       { q: 'Are Pronorm and Leicht both made in Germany?', a: 'Yes. Pronorm builds in Vlotho, Eastern Westphalia. Leicht builds in Waldstetten, Swabia. Both ship finished kitchens to US dealers.' },
       { q: 'Do Pronorm kitchens fit American appliances?', a: 'Pronorm ships base cabinets 625 mm deep on Y-line and X-line, and 615 mm deep on Proline128, as standard for US orders, a depth planned around American rooms and appliances. The factory still builds in millimeters, and your dealer checks each appliance against the plan.' },
     ],
@@ -114,7 +114,7 @@ export const comparisons: Comparison[] = [
       'You are a developer or multifamily buyer who wants the group’s burger line.',
     ],
     faqs: [
-      { q: 'Is Bauformat cheaper than Pronorm?', a: 'It can be. Bauformat spans roughly ten price groups, including entry-level groups below where Pronorm starts. At comparable fronts and hardware the two are close enough that only written quotes on the same plan will tell you. Typical installed Pronorm kitchens run $40,000 to $150,000+.' },
+      { q: 'Does Bauformat cost less than Pronorm?', a: 'It can. Bauformat spans roughly ten price groups, including entry-level groups below where Pronorm starts. At comparable fronts and hardware the two are close enough that only written quotes on the same plan will tell you. Typical installed Pronorm kitchens run $40,000 to $150,000+.' },
       { q: 'Are Pronorm and Bauformat made in the same place?', a: 'Nearly. Pronorm builds in Vlotho and Bauformat in Löhne, a few miles apart in the Eastern Westphalia kitchen region. Bauformat has a second factory in Burg near Magdeburg.' },
       { q: 'Which is better quality, Pronorm or Bauformat?', a: 'Both are German-engineered frameless systems using major-brand hardware. Pronorm manufactures to a 0.1 mm tolerance and uses Blum, Hettich, and Grass with soft-close as standard. Compare the specific price group you are quoted in each brand rather than the brand names.' },
       { q: 'Does Pronorm offer American cabinet depths?', a: 'Yes. Pronorm ships base cabinets 625 mm deep on Y-line and X-line, and 615 mm deep on Proline128, as standard for US orders. The factory builds in millimeters; the depth is planned for American rooms and appliances.' },
@@ -151,8 +151,8 @@ export const comparisons: Comparison[] = [
       'The kitchen is a rental, a secondary home, or a developer unit where a standard European specification is fine.',
     ],
     faqs: [
-      { q: 'Is Nobilia cheaper than Pronorm?', a: 'Usually, at entry level. Nobilia is Europe’s largest kitchen manufacturer and is positioned on value for money. Pronorm sits above it in the premium mid-range, with typical installed kitchens at $40,000 to $150,000+. Compare written quotes on the same plan.' },
-      { q: 'Is Pronorm better quality than Nobilia?', a: 'They are built for different briefs. Nobilia is engineered for volume and value. Pronorm is made to order with a 0.1 mm manufacturing tolerance, over 100 front options, and Blum, Hettich, and Grass hardware with soft-close as standard.' },
+      { q: 'Does Nobilia cost less than Pronorm?', a: 'Usually, at entry level. Nobilia is Europe’s largest kitchen manufacturer and is positioned on value for money. Pronorm sits above it in the premium mid-range, with typical installed kitchens at $40,000 to $150,000+. Compare written quotes on the same plan.' },
+      { q: 'Does Pronorm offer better quality than Nobilia?', a: 'They are built for different briefs. Nobilia is engineered for volume and value. Pronorm is made to order with a 0.1 mm manufacturing tolerance, over 100 front options, and Blum, Hettich, and Grass hardware with soft-close as standard.' },
       { q: 'Are Pronorm and Nobilia both German?', a: 'Yes. Both are manufactured in Eastern Westphalia: Pronorm in Vlotho and Nobilia in Verl.' },
     ],
     sources: [
@@ -188,8 +188,8 @@ export const comparisons: Comparison[] = [
       'You want a luxury showroom experience and a brand your architect already specifies.',
     ],
     faqs: [
-      { q: 'Is Pronorm cheaper than SieMatic?', a: 'Generally yes. Pronorm is positioned in the premium mid-range, with typical installed kitchens at $40,000 to $150,000+. SieMatic sells in the luxury segment. Neither publishes a US price list, so compare written quotes on the same plan.' },
-      { q: 'Is Pronorm the same quality as SieMatic?', a: 'Both are German fitted-kitchen systems made in Eastern Westphalia. Pronorm manufactures to a 0.1 mm tolerance and uses Blum, Hettich, and Grass hardware with soft-close as standard. SieMatic adds luxury materials and brand prestige. Compare the specific specification you are quoted.' },
+      { q: 'Does Pronorm cost less than SieMatic?', a: 'Generally yes. Pronorm is positioned in the premium mid-range, with typical installed kitchens at $40,000 to $150,000+. SieMatic sells in the luxury segment. Neither publishes a US price list, so compare written quotes on the same plan.' },
+      { q: 'Does Pronorm match SieMatic on quality?', a: 'Both are German fitted-kitchen systems made in Eastern Westphalia. Pronorm manufactures to a 0.1 mm tolerance and uses Blum, Hettich, and Grass hardware with soft-close as standard. SieMatic adds luxury materials and brand prestige. Compare the specific specification you are quoted.' },
       { q: 'Are Pronorm and SieMatic made near each other?', a: 'Yes. Pronorm builds in Vlotho and SieMatic in Löhne, neighboring towns in the Eastern Westphalia kitchen region.' },
       { q: 'Does Pronorm make handleless kitchens like SieMatic?', a: 'Yes. Y-line uses an integrated aluminum grip profile and X-line a curved C-shaped profile. Both can be combined with handled Proline128 fronts in one kitchen.' },
     ],
@@ -226,7 +226,7 @@ export const comparisons: Comparison[] = [
       'A specific systemat front or colour is what you have fallen for.',
     ],
     faqs: [
-      { q: 'Is Pronorm cheaper than Häcker?', a: 'Neither brand publishes a US price list. Häcker spans a value-driven line and a premium line, so the answer depends on which line you are quoted. Typical installed Pronorm kitchens run $40,000 to $150,000+. Have the same floor plan quoted in writing by both.' },
+      { q: 'Does Pronorm cost less than Häcker?', a: 'Neither brand publishes a US price list. Häcker spans a value-driven line and a premium line, so the answer depends on which line you are quoted. Typical installed Pronorm kitchens run $40,000 to $150,000+. Have the same floor plan quoted in writing by both.' },
       { q: 'Are Pronorm and Häcker made near each other?', a: 'Yes. Pronorm builds in Vlotho and Häcker in Rödinghausen and Venne. Both are in the kitchen-making region of north-west Germany.' },
       { q: 'Which is bigger, Pronorm or Häcker?', a: 'Häcker. It runs five factories and exports to more than 60 countries. Pronorm is a smaller made-to-order manufacturer with one site in Vlotho.' },
       { q: 'Does Pronorm offer American cabinet depths?', a: 'Yes. Pronorm ships base cabinets 625 mm deep on Y-line and X-line, and 615 mm deep on Proline128, as standard for US orders. The factory builds in millimeters; the depth is planned for American rooms and appliances.' },
@@ -265,7 +265,7 @@ export const comparisons: Comparison[] = [
       'You want a signature design such as +MODO or +SEGMENTO.',
     ],
     faqs: [
-      { q: 'Is Pronorm cheaper than Poggenpohl?', a: 'Generally yes. Pronorm is positioned in the premium mid-range, with typical installed kitchens at $40,000 to $150,000+. Poggenpohl sells as a luxury brand. Neither publishes a US price list, so compare written quotes on the same plan.' },
+      { q: 'Does Pronorm cost less than Poggenpohl?', a: 'Generally yes. Pronorm is positioned in the premium mid-range, with typical installed kitchens at $40,000 to $150,000+. Poggenpohl sells as a luxury brand. Neither publishes a US price list, so compare written quotes on the same plan.' },
       { q: 'Are Pronorm and Poggenpohl made near each other?', a: 'Yes. Pronorm builds in Vlotho and Poggenpohl in Herford, neighboring towns in the Eastern Westphalia kitchen region.' },
       { q: 'Who owns Poggenpohl?', a: 'Poggenpohl has been part of the Jomoo Group since 2020. Its kitchens are still manufactured in Herford, Germany. Pronorm manufactures in Vlotho, Germany.' },
       { q: 'Does Pronorm make handleless kitchens like Poggenpohl +SEGMENTO?', a: 'Yes. Pronorm Y-line uses an integrated grip profile and X-line a curved C-shaped profile. Both can be combined with handled Proline128 fronts in one kitchen.' },
@@ -304,7 +304,7 @@ export const comparisons: Comparison[] = [
       'You want the b2 workbench concept or b Solitaire furniture.',
     ],
     faqs: [
-      { q: 'Is Pronorm cheaper than Bulthaup?', a: 'Neither brand publishes a US price list. Typical installed Pronorm kitchens run $40,000 to $150,000+. The reliable comparison is the same floor plan quoted in writing by a Pronorm dealer and a bulthaup showroom.' },
+      { q: 'Does Pronorm cost less than Bulthaup?', a: 'Neither brand publishes a US price list. Typical installed Pronorm kitchens run $40,000 to $150,000+. The reliable comparison is the same floor plan quoted in writing by a Pronorm dealer and a bulthaup showroom.' },
       { q: 'Where are Pronorm and Bulthaup made?', a: 'Pronorm builds in Vlotho, Eastern Westphalia. Bulthaup builds in Aich, a district of Bodenkirchen in Lower Bavaria. Both are made in Germany.' },
       { q: 'Can I buy Bulthaup or Pronorm from any kitchen dealer?', a: 'No. Bulthaup is sold only in bulthaup showrooms and by authorized retailers. Pronorm is sold through authorized independent dealers with protected territories.' },
       { q: 'Does Pronorm offer American cabinet depths?', a: 'Yes. Pronorm ships base cabinets 625 mm deep on Y-line and X-line, and 615 mm deep on Proline128, as standard for US orders. The factory builds in millimeters.' },
@@ -341,7 +341,7 @@ export const comparisons: Comparison[] = [
       'You want one brand showroom to handle kitchen, wardrobes, and outdoor kitchen together.',
     ],
     faqs: [
-      { q: 'Is Pronorm cheaper than Eggersmann?', a: 'Generally yes. Pronorm is positioned in the premium mid-range, with typical installed kitchens at $40,000 to $150,000+. Eggersmann sells bespoke luxury cabinetry. Neither publishes a US price list, so compare written quotes on the same plan.' },
+      { q: 'Does Pronorm cost less than Eggersmann?', a: 'Generally yes. Pronorm is positioned in the premium mid-range, with typical installed kitchens at $40,000 to $150,000+. Eggersmann sells bespoke luxury cabinetry. Neither publishes a US price list, so compare written quotes on the same plan.' },
       { q: 'Are Pronorm and Eggersmann made near each other?', a: 'Yes. Pronorm builds in Vlotho and Eggersmann in Hiddenhausen. Both towns are in the Eastern Westphalia kitchen region.' },
       { q: 'Does Pronorm offer American cabinet depths?', a: 'Yes. Pronorm ships base cabinets 625 mm deep on Y-line and X-line, and 615 mm deep on Proline128, as standard for US orders. The factory builds in millimeters.' },
     ],

@@ -16,6 +16,13 @@ folder under the file names listed in SOURCES: the 2026 books come from the port
 library (Resources > Catalogs), the 2027 books and season documents from Pronorm's
 download folder and emails. The older brochures are read from public/downloads/.
 
+When Pronorm replaces a book without changing its edition, re-read just that book:
+
+    python3 scripts/kx-build-knowledge.py --manuals /path/to/folder --books-only pc27,yx27,lv27
+
+That needs only the named PDFs: the item list, sizes, special constructions and every other
+source stay as built. It prints the pages whose text changed.
+
 Two sales years can be loaded at once for the changeover (Pronorm's books switch on
 1 January). Books of the same family ('pc', 'yx', 'lv') are editions of one another:
 the answer function prefers the newest and stops using an older edition once the
@@ -145,6 +152,9 @@ MARK_ROW = re.compile(r'^\s*■\s+((?:\d{1,5}|-)(?:\s+(?:\d{1,5}|-))*)\s*$')
 PLAIN_ECHO = re.compile(r'(?<!\S)([A-Z]{1,8}\d{1,4})\1(?!\S)')
 GLUED_ECHO = re.compile(r'^([A-Z]{1,8}\d[\d-]*?)[A-Z0-9-]*?\1[A-Z0-9-]*$')
 ECHO = re.compile(r'(?<![A-Za-z0-9])([A-Z]{1,8})(\d[\d-]*\d)\1(\d{3,})(?![A-Za-z0-9])')
+# Since the 16 Dec 2026 re-issue some order numbers written with a space carry two hidden copies:
+# "ZLL 2084-7WZLL2084-7WZLL20847W" = "ZLL 2084-7W" + the same without the space + the same without the hyphen.
+SPACED_ECHO = re.compile(r'(?<![A-Za-z0-9])([A-Z]{1,8}) (\d[0-9A-Z-]*?)\1\2\1([0-9A-Z]+)(?![A-Za-z0-9-])')
 HAS_ORDER_NO = re.compile(r'[A-Z]{1,8} ?\d{1,4}(?:-\d{1,4}){1,4}')
 
 
@@ -169,6 +179,7 @@ def _is_echo(token):
 
 def _drop_echo(line):
     """The 2027 books repeat each order number as hidden text ("U30-38-30U303830"): remove it."""
+    line = SPACED_ECHO.sub(lambda m: f'{m.group(1)} {m.group(2)}' if m.group(2).replace('-', '') == m.group(3) else m.group(0), line)
     line = ECHO.sub(lambda m: '' if m.group(2).replace('-', '') == m.group(3) else m.group(0), line)
     if '-' in line:
         line = re.sub(r'(?<!\S)[A-Z][A-Z0-9-]{6,}(?!\S)', lambda m: '' if _is_echo(m.group(0)) else m.group(0), line)
@@ -619,11 +630,89 @@ def write(name, obj, gz=False):
     print(f'  wrote {os.path.relpath(path, ROOT)}  {os.path.getsize(path) / 1e6:.2f} MB')
 
 
+def refresh_books(manuals_dir, keys):
+    """Re-read only the named books and splice their passages into the knowledge already built.
+
+    For a book Pronorm re-issues under the same edition (the 09/2026 manuals were replaced on
+    16 Dec 2026): the other books, the brochures, the item list, sizes and special constructions
+    are left exactly as they are, so it needs neither the other PDFs nor the private price lists.
+    A change that adds or removes order numbers still needs a full build for the item list.
+    """
+    by_key = {src[0]: src for src in SOURCES}
+    unknown = [k for k in keys if k not in by_key]
+    if unknown:
+        sys.exit(f'Unknown book key(s): {", ".join(unknown)}. Known: {", ".join(by_key)}')
+    with open(os.path.join(OUT, 'sources.json')) as f:
+        meta = json.load(f)
+    with gzip.open(os.path.join(OUT, 'book.json.gz'), 'rt', encoding='utf-8') as f:
+        old = json.load(f)['chunks']
+    position = {src['key']: i for i, src in enumerate(meta['sources'])}
+    missing = [k for k in keys if k not in position]
+    if missing:
+        sys.exit(f'Not in the built knowledge yet, run a full build instead: {", ".join(missing)}')
+
+    fresh, report = {}, []
+    for key in keys:
+        _, _, _, fname, where, _, _, _ = by_key[key]
+        path = os.path.join(manuals_dir if where == 'manuals' else os.path.join(ROOT, 'public', 'downloads'), fname)
+        if not os.path.exists(path):
+            sys.exit(f'Missing {path}. Nothing was changed.')
+        pages = page_texts(path)
+        idx = position[key]
+        new = []
+        for n, text in enumerate(pages, start=1):
+            cleaned = clean_page(text)
+            if cleaned:
+                new.extend([idx, n, body] for body in chunk_page(cleaned))
+        if not new:
+            sys.exit(f'No text was read from {path}. Nothing was changed.')
+        before = collections.defaultdict(list)
+        for i, n, body in old:
+            if i == idx:
+                before[n].append(body)
+        after = collections.defaultdict(list)
+        for _, n, body in new:
+            after[n].append(body)
+        changed = sorted(n for n in set(before) | set(after) if before.get(n) != after.get(n))
+        fresh[idx] = new
+        meta['sources'][idx].update({'pages': len(pages), 'chunks': len(new)})
+        report.append((key, len(pages), len(new), changed))
+
+    # Keep the order the answer function expects: every passage of a book together, books in SOURCES order.
+    chunks, placed = [], set()
+    for row in old:
+        idx = row[0]
+        if idx in fresh:
+            if idx not in placed:
+                chunks.extend(fresh[idx])
+                placed.add(idx)
+            continue
+        chunks.append(row)
+    for idx in sorted(set(fresh) - placed):  # a book that had no passages before
+        chunks.extend(fresh[idx])
+    chunks.sort(key=lambda row: row[0])  # stable: page order inside a book is kept
+
+    meta['built'] = date.today().isoformat()
+    meta['counts']['passages'] = len(chunks)
+    write('book.json', {'chunks': chunks}, gz=True)
+    write('sources.json', meta)
+    for key, pages, kept, changed in report:
+        shown = ', '.join(map(str, changed[:60])) + (' …' if len(changed) > 60 else '')
+        print(f'  {key}: {pages} pages -> {kept} passages; {len(changed)} page(s) changed' + (f': {shown}' if changed else ''))
+    print(f'Done: {len(chunks)} passages. Item list, sizes and special constructions were not rebuilt.')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--manuals', required=True, help='folder holding the spec book PDFs named in SOURCES')
+    ap.add_argument('--books-only', metavar='KEYS', help='comma-separated book keys (e.g. pc27,yx27,lv27): re-read only these '
+                    'books into the knowledge already built, leaving the item list and every other source as they are')
     args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
+    if args.books_only:
+        print('Re-reading ' + args.books_only + '...')
+        refresh_books(args.manuals, [k.strip() for k in args.books_only.split(',') if k.strip()])
+        return
     print('Reading the books...')
     sources, chunks, raw = build_book(args.manuals)
     if not chunks:

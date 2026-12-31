@@ -11,6 +11,7 @@ const schema = {
   "mainEntity": {
     "@type": "Organization",
     "name": "Pronorm USA",
+    "alternateName": "European Kitchen Distributors",
     "foundingDate": "1972",
     "foundingLocation": { "@type": "Place", "name": "Vlotho, Germany" },
     "areaServed": [
@@ -163,6 +164,8 @@ const people = [
       <div class="text-center reveal" style="margin-bottom: var(--space-3xl);">
         <span class="overline">The US Team</span>
         <h2 style="margin-top: 0.5rem;">People you can actually reach</h2>
+        <p class="subtitle" style="margin: 1rem auto 0; max-width: 62ch;">Pronorm USA is run by European Kitchen Distributors (EKD), Pronorm’s exclusive U.S. distributor. EKD imports each kitchen, supports the showrooms that sell it, and answers for it after install.</p>
+        <p class="us-contact">Dealers and designers: reach Ben Miller, President of EKD, at <a href="mailto:ben@pinnaclesales.biz">ben@pinnaclesales.biz</a> or <a href="tel:+14809939224">480-993-9224</a>.</p>
       </div>
 
       <div class="people-grid">
@@ -306,6 +309,15 @@ const people = [
     padding: 1.6rem 0;
     border-top: 1px solid var(--color-sand);
   }
+
+  .us-contact {
+    margin: 1rem auto 0;
+    max-width: 62ch;
+    font-size: 0.95rem;
+    color: var(--color-graphite);
+  }
+
+  .us-contact a { color: var(--color-copper); }
 
   .person-card h4 { margin-bottom: 0.35rem; }
   .person-card p { font-size: 0.9rem; color: var(--color-graphite); }
